@@ -21,7 +21,7 @@ const {
     "cursor-pointer py-1 px-3 rounded-full relative group",
     "flex items-center justify-center gap-2 overflow-hidden",
     "active:scale-[0.97] ease-out duration-150 border text-sm",
-    "select-none",
+    "select-none transition-[scale,background-color]",
     size === "icon" && "py-1 px-1",
     variant === "default" &&
       cn(
@@ -34,18 +34,25 @@ const {
       ),
     variant === "primary" &&
       cn(
-        "bg-primary/95",
+        "bg-primary",
         "border-primary/80",
-        "hover:bg-primary/80",
+        "hover:bg-primary/90",
         "shadow-[inset_0_0_2px_0.5px_var(--color-neutral-200)]",
-        "dark:shadow-[inset_0_0_2px_0.5px_var(--color-neutral-400)]",
+        "dark:shadow-[inset_0_0_2px_0.5px_var(--color-neutral-300)]",
         "hover:inset-shadow-neutral-100 hover:dark:inset-shadow-neutral-200",
         "backdrop-blur-md",
         "text-primary-foreground",
       ),
-    variant === "outline" && cn("bg-stone-50 dark:bg-stone-900"),
+    variant === "outline" &&
+      cn(
+        "bg-stone-50 dark:bg-stone-900",
+        "hover:bg-stone-50/80 dark:hover:bg-stone-900/80",
+      ),
     variant === "ghost" &&
-      "border-transparent hover:bg-neutral-200 hover:dark:bg-neutral-700",
+      cn(
+        "border-transparent",
+        "hover:bg-neutral-200/50 hover:dark:bg-neutral-800/50",
+      ),
     className,
   )}
 >

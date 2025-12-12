@@ -1,7 +1,7 @@
 ---
-import Button from "@/components/ui/Button.astro";
-import SunIcon from "phosphor-astro/Sun.astro";
 import MoonIcon from "phosphor-astro/Moon.astro";
+import SunIcon from "phosphor-astro/Sun.astro";
+import Button from "@/components/ui/Button.astro";
 import { cn } from "@/utils";
 
 interface Props {
@@ -17,12 +17,12 @@ const { className = "", duration = 400 } = Astro.props;
   id="theme-toggler"
   variant="ghost"
   size="icon"
-  class={cn("*:transition-all *:ease-in *:duration-200", className)}
+  class={cn("*:transition-all *:ease-in-out *:duration-200 size-7", className)}
   data-duration={duration}
   data-is-dark={false}
 >
-  <span class="icon-sun hidden"><SunIcon class="size-5" /></span>
-  <span class="icon-moon"><MoonIcon class="size-5" /></span>
+  <span class="icon-sun opacity-0 absolute"><SunIcon class="size-5" /></span>
+  <span class="icon-moon opacity-0 absolute"><MoonIcon class="size-5" /></span>
 </Button>
 
 <script>
@@ -35,8 +35,15 @@ const { className = "", duration = 400 } = Astro.props;
     const isDark = document.documentElement.dataset.theme === "dark";
     button.dataset.isDark = isDark ? "true" : "false";
 
-    sun?.classList.toggle("hidden", !isDark);
-    moon?.classList.toggle("hidden", isDark);
+    button.classList.add("*:blur-[2px]");
+    sun?.classList.toggle("opacity-0", isDark);
+    moon?.classList.toggle("opacity-0", !isDark);
+    setTimeout(() => {
+      sun?.classList.toggle("opacity-0", isDark);
+      moon?.classList.toggle("opacity-0", !isDark);
+      // 4. Xóa các class hiệu ứng để nút rõ trở lại
+      button.classList.remove("*:blur-[2px]");
+    }, 200);
   };
 
   // Khởi tạo icon
@@ -65,10 +72,10 @@ const { className = "", duration = 400 } = Astro.props;
       Math.max(rect.top, window.innerHeight - rect.top),
     );
 
-    button.classList.add("*:blur-xs");
+    button.classList.add("*:blur-[2px]");
     setTimeout(() => {
       // 4. Xóa các class hiệu ứng để nút rõ trở lại
-      button.classList.remove("*:blur-xs");
+      button.classList.remove("*:blur-[2px]");
     }, 100);
 
     document.documentElement.animate(

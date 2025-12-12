@@ -3,6 +3,9 @@
 @import "@fontsource/be-vietnam-pro";
 @import "@fontsource/lora";
 @import "@fontsource/manrope";
+@import "@fontsource/instrument-serif";
+@import "@fontsource-variable/imbue";
+@import "@fontsource/libre-caslon-condensed";
 @import "./theme-toggle-animation.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -35,7 +38,7 @@ html.dark {
 }
 
 [data-theme="dark"] {
-	--background: oklch(21.9% 0.01 45.635);
+	--background: oklch(18.5% 0 0);
 	--foreground: oklch(98.5% 0.001 106.423);
 
 	--primary: oklch(62.3% 0.214 259.815);
@@ -58,6 +61,7 @@ html.dark {
 	--color-muted-foreground: var(--muted-foreground);
 
 	--border-color: var(--border-color);
+	--outline-color: var(--border-color);
 
 	/* FONTS */
 	--font-sans: var(--font-sans);
@@ -68,6 +72,7 @@ html.dark {
 @layer base {
 	* {
 		border: var(--border-color);
+		outline: var(--outline-color);
 	}
 	body {
 		@apply bg-background text-foreground;

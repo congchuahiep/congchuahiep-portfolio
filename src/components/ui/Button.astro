@@ -1,0 +1,53 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/utils";
+
+export type Props = HTMLAttributes<"button"> & {
+  variant?: "default" | "primary" | "outline" | "ghost";
+  size?: "default" | "icon";
+};
+
+const {
+  class: className,
+  variant = "default",
+  size = "medium",
+  ...props
+} = Astro.props;
+---
+
+<button
+  {...props}
+  class={cn(
+    "cursor-pointer py-1 px-3 rounded-full relative group",
+    "flex items-center justify-center gap-2 overflow-hidden",
+    "active:scale-[0.97] ease-out duration-150 border text-sm",
+    "select-none",
+    size === "icon" && "py-1 px-1",
+    variant === "default" &&
+      cn(
+        "bg-neutral-300/50 dark:bg-neutral-800",
+        "hover:bg-neutral-200/90 hover:dark:bg-neutral-800/90",
+        "inset-shadow-xs inset-shadow-neutral-100 dark:inset-shadow-neutral-700",
+        "hover:inset-shadow-neutral-100 hover:dark:inset-shadow-neutral-700",
+        "shadow-xs backdrop-blur-md",
+        "text-neutral-700 dark:text-neutral-100",
+      ),
+    variant === "primary" &&
+      cn(
+        "bg-primary/95",
+        "border-primary/80",
+        "hover:bg-primary/80",
+        "shadow-[inset_0_0_2px_0.5px_var(--color-neutral-200)]",
+        "dark:shadow-[inset_0_0_2px_0.5px_var(--color-neutral-400)]",
+        "hover:inset-shadow-neutral-100 hover:dark:inset-shadow-neutral-200",
+        "backdrop-blur-md",
+        "text-primary-foreground",
+      ),
+    variant === "outline" && cn("bg-stone-50 dark:bg-stone-900"),
+    variant === "ghost" &&
+      "border-transparent hover:bg-neutral-200 hover:dark:bg-neutral-700",
+    className,
+  )}
+>
+  <slot />
+</button>

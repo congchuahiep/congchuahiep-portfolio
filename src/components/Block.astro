@@ -1,0 +1,16 @@
+---
+import { cn } from "@/utils";
+---
+
+<div id="box" class={cn("size-24 mt-12 rounded bg-amber-400")}></div>
+
+<script>
+  import { animate } from "motion";
+
+  // CSS selector
+  animate(
+    "#box",
+    { rotate: 90 },
+    { type: "spring", stiffness: 300, repeat: Infinity },
+  );
+</script>

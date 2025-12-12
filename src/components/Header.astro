@@ -1,0 +1,25 @@
+---
+import { cn } from "@/utils";
+import Container from "./Container.astro";
+import ThemeToggleButton from "./ThemeToggleButton.astro";
+import Button from "./ui/Button.astro";
+---
+
+<header class="fixed w-full top-0 z-50">
+  <Container class="py-4 px-0">
+    <div
+      class={cn(
+        "border h-13 rounded-full bg-neutral-50/30 dark:bg-neutral-800/50",
+        "p-2 backdrop-blur-md",
+        "flex items-center justify-between shadow-xs",
+        "inset-shadow-xs inset-shadow-white dark:inset-shadow-neutral-700",
+      )}
+    >
+      <div class="ml-2 text-sm font-serif">@congchuahiep</div>
+      <div class="flex items-center gap-2">
+        <ThemeToggleButton className="h-full aspect-square" />
+        <Button variant="primary">Contact</Button>
+      </div>
+    </div>
+  </Container>
+</header>

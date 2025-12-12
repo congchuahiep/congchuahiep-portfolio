@@ -1,0 +1,88 @@
+---
+import Button from "@/components/ui/Button.astro";
+import SunIcon from "phosphor-astro/Sun.astro";
+import MoonIcon from "phosphor-astro/Moon.astro";
+import { cn } from "@/utils";
+
+interface Props {
+  className?: string;
+  duration?: number;
+}
+
+const { className = "", duration = 400 } = Astro.props;
+---
+
+<!-- Thank to https://magicui.design/docs/components/animated-theme-toggler  -->
+<Button
+  id="theme-toggler"
+  variant="ghost"
+  size="icon"
+  class={cn("*:transition-all *:ease-in *:duration-200", className)}
+  data-duration={duration}
+  data-is-dark={false}
+>
+  <span class="icon-sun hidden"><SunIcon class="size-5" /></span>
+  <span class="icon-moon"><MoonIcon class="size-5" /></span>
+</Button>
+
+<script>
+  const button = document.getElementById("theme-toggler") as HTMLButtonElement;
+  const duration = parseInt(button.dataset.duration || "400");
+  const sun = button.querySelector(".icon-sun");
+  const moon = button.querySelector(".icon-moon");
+
+  const updateIcon = () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    button.dataset.isDark = isDark ? "true" : "false";
+
+    sun?.classList.toggle("hidden", !isDark);
+    moon?.classList.toggle("hidden", isDark);
+  };
+
+  // Khởi tạo icon
+  updateIcon();
+
+  // Quan sát thay đổi class
+  const observer = new MutationObserver(updateIcon);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  button.addEventListener("click", async () => {
+    await document.startViewTransition(() => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      const newTheme = !isDark;
+      document.documentElement.dataset.theme = newTheme ? "dark" : "light";
+      localStorage.setItem("theme", newTheme ? "dark" : "light");
+    }).ready;
+
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(rect.left, window.innerWidth - rect.left),
+      Math.max(rect.top, window.innerHeight - rect.top),
+    );
+
+    button.classList.add("*:blur-xs");
+    setTimeout(() => {
+      // 4. Xóa các class hiệu ứng để nút rõ trở lại
+      button.classList.remove("*:blur-xs");
+    }, 100);
+
+    document.documentElement.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${maxRadius}px at ${x}px ${y}px)`,
+        ],
+      },
+      {
+        duration: duration,
+        easing: "ease-in-out",
+        pseudoElement: "::view-transition-new(root)",
+      },
+    );
+  });
+</script>

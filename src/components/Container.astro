@@ -1,0 +1,13 @@
+---
+import { cn } from "@/utils";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<section class={cn("mx-auto w-full max-w-[70ch] px-4", className)}>
+  <slot />
+</section>

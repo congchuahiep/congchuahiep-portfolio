@@ -1,0 +1,7 @@
+/** biome-ignore-all lint/correctness/noUnknownTypeSelector: Được hết */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}

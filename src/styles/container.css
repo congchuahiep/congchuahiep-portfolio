@@ -1,0 +1,11 @@
+.container > * {
+  grid-column: content;
+}
+
+.container > .wide-bleed {
+  grid-column: wide;
+}
+
+.container > .full-bleed {
+  grid-column: full;
+}

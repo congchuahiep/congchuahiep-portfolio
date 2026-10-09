@@ -1,22 +1,32 @@
 ---
-import { cn } from "@/utils";
+import { tv, type VariantProps } from "tailwind-variants";
 
-type Props = {
+const link = tv({
+  base: "inline-block decoration-black/15 dark:decoration-white/30 hover:decoration-black/25 hover:dark:decoration-white/50 text-current hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out",
+  variants: {
+    underline: {
+      true: "underline underline-offset-2",
+      false: "",
+    },
+  },
+  defaultVariants: {
+    underline: true,
+  },
+});
+
+type Props = VariantProps<typeof link> & {
   href: string;
   external?: boolean;
-  underline?: boolean;
+  class?: string;
 };
 
-const { href, external, underline = true, ...rest } = Astro.props;
+const { href, external, underline, class: className, ...rest } = Astro.props;
 ---
 
 <a
   href={href}
   target={external ? "_blank" : "_self"}
-  class={cn(
-    "inline-block decoration-black/15 dark:decoration-white/30 hover:decoration-black/25 hover:dark:decoration-white/50 text-current hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out",
-    underline && "underline underline-offset-2",
-  )}
+  class={link({ underline, class: className })}
   {...rest}
 >
   <slot />

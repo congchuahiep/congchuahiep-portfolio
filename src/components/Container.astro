@@ -1,5 +1,5 @@
 ---
-import { cn } from "@/utils";
+import { cn } from "tailwind-variants";
 
 interface Props {
   class?: string;
@@ -8,6 +8,25 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<section class={cn("mx-auto w-full max-w-[70ch] px-4", className)}>
+<section class={cn("container *:col-[content]", className)}>
   <slot />
 </section>
+
+<style>
+  .container {
+    display: grid;
+    grid-template-columns: [full-start] 1fr [wide-start] 200px [content-start] 42rem [content-end] 200px [wide-end] 1fr [full-end];
+    max-width: 100% !important;
+  }
+
+  @media screen and (max-width: calc(42rem + 280px)) {
+    .container {
+      display: grid;
+      grid-template-columns: 18px 1fr 18px;
+      grid-template-areas:
+        ". content ."
+        "full full full"
+        ". wide .";
+    }
+  }
+</style>

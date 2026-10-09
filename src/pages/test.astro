@@ -1,0 +1,19 @@
+---
+import Container from "@/components/Container.astro";
+import DottedGrid from "@/components/DottedGrid.astro";
+import Button from "@/components/ui/Button.astro";
+import Layout from "@/layouts/Layout.astro";
+---
+
+<Layout>
+  <Container class="space-y-2">
+    <DottedGrid class="absolute -top-20 h-[50vh]" />
+
+    <div class="space-y-2">
+      <Button>Default</Button>
+      <Button variant="primary">Primary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+    </div>
+  </Container>
+</Layout>

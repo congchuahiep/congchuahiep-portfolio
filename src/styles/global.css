@@ -5,77 +5,142 @@
 @import "@fontsource/manrope";
 @import "@fontsource/instrument-serif";
 @import "@fontsource-variable/imbue";
-@import "@fontsource/libre-caslon-condensed";
 @import "./theme-toggle-animation.css";
+@import "./container.css";
+
+@font-face {
+  font-family: "Westgate";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100;
+  src: url("/fonts/Westgate-Thin.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Westgate";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300;
+  src: url("/fonts/Westgate-Light.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Westgate";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/Westgate-Regular.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Westgate";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/Westgate-Semibold.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Westgate";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/Westgate-Bold.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Finesse";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/Finesse.otf") format("opentype");
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 html {
-	overflow-y: scroll;
-	color-scheme: light;
+  overflow-y: scroll;
+  color-scheme: light;
 }
 
 html.dark {
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 :root {
-	--background: oklch(99% 0.008 84.277);
-	--foreground: oklch(26.8% 0.007 34.298);
+  --background: oklch(99% 0.008 84.277);
+  --foreground: oklch(26.8% 0.007 34.298);
 
-	--primary: oklch(54.6% 0.245 262.881);
-	--primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(54.6% 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
 
-	--muted: oklch(70.8% 0 0);
-	--muted-foreground: oklch(43.9% 0 0);
+  --muted: oklch(87% 0 0);
+  --muted-foreground: oklch(43.9% 0 0);
 
-	--border-color: oklch(92.2% 0 0);
+  --border-color: oklch(92.2% 0 0);
 
-	/* FONT */
-	--font-sans: "Manrope Variable", sans-serif;
-	--font-serif: "Lora", serif;
+  /* FONT */
+  --font-sans: "Be Vietnam Pro", sans-serif;
+  --font-serif: "Lora", serif;
+  --font-westgate: "Westgate", serif;
+  --font-finesse: "Finesse", serif;
 }
 
 [data-theme="dark"] {
-	--background: oklch(18.5% 0 0);
-	--foreground: oklch(98.5% 0.001 106.423);
+  --background: oklch(0.216 0.006 56.043);
+  --foreground: oklch(98.5% 0.001 106.423);
 
-	--primary: oklch(62.3% 0.214 259.815);
-	--primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(64.6% 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
 
-	--muted: oklch(43.9% 0 0);
-	--muted-foreground: oklch(70.8% 0 0);
+  --muted: oklch(43.9% 0 0);
+  --muted-foreground: oklch(97% 0 0);
 
-	--border-color: oklch(28.8% 0.007 34.298);
+  --border-color: oklch(28.8% 0.007 34.298);
 }
 
 @theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-	--color-primary: var(--primary);
-	--color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 
-	--color-muted: var(--muted);
-	--color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-	--border-color: var(--border-color);
-	--outline-color: var(--border-color);
+  --border-color: var(--border-color);
+  --outline-color: var(--border-color);
 
-	/* FONTS */
-	--font-sans: var(--font-sans);
-	--font-mono: var(--font-mono);
-	--font-serif: var(--font-serif);
+  /* FONTS */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-westgate: var(--font-westgate);
+  --font-finesse: var(--font-finesse);
 }
 
 @layer base {
-	* {
-		border: var(--border-color);
-		outline: var(--outline-color);
-	}
-	body {
-		@apply bg-background text-foreground;
-		@apply font-sans antialiased;
-	}
+  * {
+    border: var(--border-color);
+    outline: var(--outline-color);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans antialiased;
+  }
+
+  h1 {
+    @apply mt-12 text-8xl text-primary font-westgate;
+  }
+
+  h2 {
+    @apply mt-8 text-7xl text-primary font-westgate;
+  }
+
+  h3 {
+    @apply mt-6 text-6xl text-primary font-westgate;
+  }
 }

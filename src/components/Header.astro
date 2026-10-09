@@ -1,8 +1,8 @@
 ---
-import { cn } from "@/utils";
+import { cn } from "tailwind-variants";
+import ContactButton from "./ContactButton.tsx";
 import Container from "./Container.astro";
 import ThemeToggleButton from "./ThemeToggleButton.astro";
-import Button from "./ui/Button.astro";
 ---
 
 <header class="fixed w-full top-0 z-50">
@@ -18,7 +18,7 @@ import Button from "./ui/Button.astro";
       <div class="ml-2 text-sm font-serif">@congchuahiep</div>
       <div class="flex items-center gap-2">
         <ThemeToggleButton className="h-full aspect-square" />
-        <Button variant="primary">Contact</Button>
+        <ContactButton client:load />
       </div>
     </div>
   </Container>

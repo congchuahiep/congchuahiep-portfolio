@@ -1,62 +1,14 @@
 @import "tailwindcss";
 
-@import "@fontsource/be-vietnam-pro";
 @import "@fontsource/lora";
 @import "@fontsource/manrope";
 @import "@fontsource/instrument-serif";
 @import "@fontsource-variable/imbue";
 @import "./theme-toggle-animation.css";
 @import "./container.css";
+@import "./font.css";
 
-@font-face {
-  font-family: "Westgate";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100;
-  src: url("/fonts/Westgate-Thin.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Westgate";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 300;
-  src: url("/fonts/Westgate-Light.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Westgate";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/Westgate-Regular.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Westgate";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/Westgate-Semibold.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Westgate";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/Westgate-Bold.otf") format("opentype");
-}
-
-@font-face {
-  font-family: "Finesse";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/Finesse.otf") format("opentype");
-}
-
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&: where(.dark, .dark *));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 html {
@@ -83,7 +35,7 @@ html.dark {
   /* FONT */
   --font-sans: "Be Vietnam Pro", sans-serif;
   --font-serif: "Lora", serif;
-  --font-westgate: "Westgate", serif;
+  --font-westgate: "Westgate", "Westgate Fallback", serif;
   --font-finesse: "Finesse", serif;
 }
 
@@ -129,7 +81,7 @@ html.dark {
 
   body {
     @apply bg-background text-foreground;
-    @apply font-sans antialiased;
+    @apply font-sans font-light antialiased;
   }
 
   h1 {

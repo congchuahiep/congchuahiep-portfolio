@@ -76,6 +76,7 @@ function ContactRow({
 		<a
 			href={href}
 			{...(external ? { target: "_blank", rel: "noreferrer noopener" } : null)}
+			data-cuelume-tap
 			className={cn(
 				"group flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5",
 				"transition-colors hover:bg-neutral-100",
@@ -116,6 +117,7 @@ export default function ContactButton({ className }: { className?: string }) {
 			<button
 				ref={triggerRef}
 				type="button"
+				data-cuelume-open
 				onClick={handleOpen}
 				className={button({ variant: "primary", class: className })}
 			>
@@ -131,9 +133,7 @@ export default function ContactButton({ className }: { className?: string }) {
 			>
 				<div className="flex flex-col gap-6">
 					<div className="space-y-2 pr-8">
-						<h3>
-							Let's work together
-            </h3>
+						<h3>Let's work together</h3>
 
 						<p className="font-serif text-sm text-muted-foreground">
 							Have a project in mind, or just want to say hi? I'd love to hear
@@ -160,6 +160,7 @@ export default function ContactButton({ className }: { className?: string }) {
 
 				<button
 					type="button"
+					data-cuelume-close
 					onClick={handleClose}
 					aria-label="Close dialog"
 					className="absolute top-4 right-4 flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"

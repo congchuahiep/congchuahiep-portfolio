@@ -7,6 +7,10 @@ export type Props = HTMLAttributes<"button"> & ButtonVariants;
 const { class: className, variant, size, ...props } = Astro.props;
 ---
 
-<button {...props} class={button({ variant, size, class: className })}>
+<button
+  {...props}
+  class={button({ variant, size, class: className })}
+  data-cuelume-tap
+>
   <slot />
 </button>

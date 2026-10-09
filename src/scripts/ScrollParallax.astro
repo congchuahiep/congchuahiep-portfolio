@@ -1,0 +1,20 @@
+---
+
+---
+
+<script>
+  import { applyParallax } from "@/utils";
+
+  let cleanup: (() => void) | undefined;
+
+  const init = () => {
+    cleanup?.();
+    cleanup = applyParallax();
+  };
+
+  init();
+
+  // Với Astro View Transitions (<ClientRouter />), script dạng module chỉ chạy
+  // một lần cho cả phiên, nên phải tự khởi tạo lại sau mỗi lần điều hướng.
+  document.addEventListener("astro:page-load", init);
+</script>

@@ -31,17 +31,17 @@ const BOX_H = 320;
 const BLISTER_TOP = 76;
 
 /** Bìa lộ ra bao nhiêu quanh khay nhựa — đây chính là "padding" của tấm ngoài. */
-const CARD_PAD = 10;
+const CARD_PAD = 8;
 
 /** Màu tấm bìa ngoài. Đổi ở hai dòng này là đổi cả bìa lẫn chữ/viền của nó. */
-const CARD_FILL = "fill-amber-50 dark:fill-stone-800";
-const CARD_INK = "text-amber-900 dark:text-black";
+const CARD_FILL = "fill-blue-50 dark:fill-stone-800";
+const CARD_INK = "text-blue-900 dark:text-black";
 
 /**
  * Lỗ treo: toạ độ tính từ góc trên-trái của hộp, đúng như SVG vẽ ra.
  * Đây là nguồn duy nhất, phần vật lý tự quy đổi sang hệ tâm hộp bên dưới.
  */
-const SLOT = { cx: BOX_W / 2, cy: 40, w: 48, h: 16, bump: 8 };
+const SLOT = { cx: BOX_W / 2, cy: 40, w: 48, h: 16, bump: 9 };
 
 /** Cùng cái lỗ, trong hệ toạ độ tâm hộp (gốc là tâm hộp). */
 const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
@@ -49,11 +49,20 @@ const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
 /** Chốt: toạ độ tính từ mép trên khung, bán kính dùng cho cả hình lẫn vật lý. */
 const PEG = { y: 72, r: 6, visual: 12 };
 
-/** Trọng lực dùng chung cho hộp và đồ chơi bên trong. */
+/** Trọng lực của hộp khi treo: quyết định nhịp đu đưa. */
 const GRAVITY = 5;
+
+/** Trọng lực riêng cho đồ chơi bên trong: nhẹ hơn thì xóc mới dễ thấy. */
+const TOY_GRAVITY = 3;
 
 /** Hệ số ma sát của carton trên chốt kim loại. */
 const FRICTION = 0.4;
+
+/** Một đơn vị `engine.gravity` của Matter đổi vận tốc bao nhiêu px mỗi bước. */
+const GRAVITY_PER_UNIT = 0.001 * 16.666 ** 2;
+
+/** Chặn cú xóc để va đập ở chốt không bắn đồ chơi ra khỏi khay. */
+const MAX_SHAKE = 8;
 
 const SLOT_R = SLOT.h / 2;
 
@@ -318,12 +327,37 @@ export default function HangingToyBox({
 				arena.addEventListener("pointercancel", releaseGrab);
 			}
 
+			const lastVelocity = { x: 0, y: 0 };
+
 			const paint = () => {
 				boxElement.style.transform = `translate(${body.position.x - width / 2}px, ${body.position.y - BOX_H / 2}px) rotate(${body.angle}rad)`;
-				// Trong hệ của hộp, "xuống" là trọng lực thế giới xoay ngược góc nghiêng.
+
+				// Gia tốc của hộp, quy về đơn vị trọng lực. Trong hệ toạ độ của hộp, nó tác
+				// dụng lên đồ chơi như một lực quán tính ngược chiều — đây là thứ khiến xóc
+				// lên xuống có tác dụng, thứ mà việc xoay vector trọng lực không làm được.
+				const shakeX = clamp(
+					(body.velocity.x - lastVelocity.x) / GRAVITY_PER_UNIT,
+					-MAX_SHAKE,
+					MAX_SHAKE,
+				);
+				const shakeY = clamp(
+					(body.velocity.y - lastVelocity.y) / GRAVITY_PER_UNIT,
+					-MAX_SHAKE,
+					MAX_SHAKE,
+				);
+				lastVelocity.x = body.velocity.x;
+				lastVelocity.y = body.velocity.y;
+
+				const cos = Math.cos(body.angle);
+				const sin = Math.sin(body.angle);
+				const localShakeX = shakeX * cos + shakeY * sin;
+				const localShakeY = shakeY * cos - shakeX * sin;
+
+				// Trọng lực trong hệ của hộp là "xuống" xoay theo góc nghiêng,
+				// cộng thêm lực quán tính ngược chiều gia tốc của hộp.
 				gravityRef.current?.setGravity(
-					Math.sin(body.angle) * GRAVITY,
-					Math.cos(body.angle) * GRAVITY,
+					sin * TOY_GRAVITY - localShakeX,
+					cos * TOY_GRAVITY - localShakeY,
 				);
 			};
 
@@ -392,7 +426,7 @@ export default function HangingToyBox({
 				<svg
 					aria-hidden="true"
 					className={cn(
-						"absolute inset-0 size-full",
+						"absolute inset-0 size-full overflow-visible",
 						"filter-[drop-shadow(0_5px_8px_rgba(0,0,0,0.22))]",
 						CARD_INK,
 					)}
@@ -419,8 +453,8 @@ export default function HangingToyBox({
 				<div
 					className={cn(
 						"absolute cursor-grab active:cursor-grabbing",
-						"rounded-2xl bg-white/60 ring-1 ring-white/70",
-						"shadow-[0_2px_6px_rgba(0,0,0,0.18)]",
+						"rounded-xl bg-white/60 ring-1 ring-white/70",
+						"shadow-[0_2px_6px_rgba(0,0,0,0.1)]",
 						"dark:bg-white/10 dark:ring-white/25",
 					)}
 					style={{
@@ -430,21 +464,21 @@ export default function HangingToyBox({
 						bottom: CARD_PAD,
 					}}
 				>
-					<div className="absolute inset-[3px] overflow-hidden rounded-[11px] bg-background">
+					<div className="absolute inset-2 overflow-hidden rounded-md bg-background shadow-[0_2px_6px_rgba(0,0,0,0.2)]">
 						<Gravity
 							ref={gravityRef}
-							gravity={{ x: 0, y: GRAVITY }}
+							gravity={{ x: 0, y: TOY_GRAVITY }}
 							grabCursor={false}
 							isDraggable={false}
 							autoStart={!prefersReducedMotion}
-							className="rounded-[11px] undraggable"
+							className="rounded-md undraggable"
 						>
 							{children}
 						</Gravity>
 
 						{/* Viền sáng bên trong, vẽ đè lên đồ chơi để ra độ dày của nhựa. */}
-						<div className="pointer-events-none absolute inset-0 rounded-[11px] inset-shadow-[0_0_4px_8px_rgba(255,255,255,0.65)]" />
-						<div className="pointer-events-none absolute inset-0 rounded-[11px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
+						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_4px_8px_rgba(255,255,255,1)]" />
+						<div className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
 					</div>
 				</div>
 			</div>

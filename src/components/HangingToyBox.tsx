@@ -14,33 +14,30 @@ import Gravity, { type GravityRef } from "./Gravity";
 /**
  * Hộp đồ chơi treo trên một cái chốt cố định.
  *
- * Chốt không phải bản lề. Ràng buộc duy nhất là "chốt luôn nằm trong khe treo",
- * nên hộp có đủ bậc tự do để trượt trong phần dư của khe, đu đưa và xoay — tất
- * cả đều do trọng lực và quán tính sinh ra, không có script riêng.
+ * Chốt không phải bản lề. Ràng buộc duy nhất là "chốt luôn nằm trong lỗ treo":
+ * khe cộng với lỗ tròn trên đỉnh. Nhờ đó hộp có đủ bậc tự do để trượt, đu đưa
+ * và xoay — tất cả do trọng lực và quán tính sinh ra. Lỗ tròn còn là điểm tựa
+ * duy nhất khi treo, nên hộp luôn buông thẳng chứ không bị nghiêng như khe phẳng.
  *
- * Hình học dưới đây và `viewBox` của phần bìa cứng phải khớp nhau: khe được
- * đục bằng SVG `fill-rule="evenodd"`, còn khớp vật lý thì clamps chốt vào đúng
- * hình chữ nhật của khe (đã trừ bán kính chốt).
+ * Hình học dưới đây và `viewBox` của phần bìa cứng phải khớp nhau: lỗ được đục
+ * bằng SVG `fill-rule="evenodd"`, còn phần vật lý thì clamps chốt vào đúng hình
+ * đã co lại một bán kính chốt.
  */
 const BOX_W = 240;
 const BOX_H = 320;
 const HEADER_H = 76;
 
 /**
- * Khe treo: toạ độ tính từ góc trên-trái của hộp, đúng như SVG vẽ ra.
+ * Lỗ treo: toạ độ tính từ góc trên-trái của hộp, đúng như SVG vẽ ra.
  * Đây là nguồn duy nhất — phần vật lý tự quy đổi sang hệ tâm hộp bên dưới.
  */
-const SLOT = { cx: BOX_W / 2, cy: 38, w: 32, h: 14 };
+const SLOT = { cx: BOX_W / 2, cy: 40, w: 46, h: 16, bump: 14 };
 
-/** Cùng cái khe, trong hệ toạ độ tâm hộp (gốc là tâm hộp). */
+/** Cùng cái lỗ, trong hệ toạ độ tâm hộp (gốc là tâm hộp). */
 const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
 
 /** Chốt: toạ độ tính từ mép trên khung, bán kính dùng cho cả hình lẫn vật lý. */
-const PEG = { y: 72, r: 5, visual: 13 };
-
-/** Vùng mà tâm chốt được phép nằm trong khe. */
-const SLOT_HALF_W = SLOT.w / 2 - PEG.r;
-const SLOT_HALF_H = SLOT.h / 2 - PEG.r;
+const PEG = { y: 72, r: 6, visual: 12 };
 
 /** Trọng lực dùng chung cho hộp và đồ chơi bên trong. */
 const GRAVITY = 3;
@@ -48,19 +45,69 @@ const GRAVITY = 3;
 /** Hệ số ma sát của carton trên chốt kim loại. */
 const FRICTION = 0.4;
 
-/** Tâm hộp lúc treo yên: chốt nằm ở mép trên của khe. */
-const REST_CENTER_Y = PEG.y - SLOT_LOCAL.cy + SLOT.h / 2 - PEG.r;
+const SLOT_R = SLOT.h / 2;
+
+/** Vùng mà tâm chốt được phép nằm trong lỗ: đúng hình lỗ co lại một bán kính chốt. */
+const HOLE_R = SLOT_R - PEG.r;
+const HOLE_SPINE = SLOT.w / 2 - SLOT_R;
+const HOLE_BUMP_R = SLOT.bump - PEG.r;
+const HOLE_BUMP_CY = SLOT_LOCAL.cy - SLOT_R;
+
+/** Tâm hộp lúc treo yên: chốt nằm ở đỉnh lỗ tròn. */
+const REST_CENTER_Y = PEG.y - (HOLE_BUMP_CY - HOLE_BUMP_R);
 
 /** Transform đầu tiên, dùng cho cả HTML render ở server. */
 const REST_TRANSFORM = `translate(0px, ${REST_CENTER_Y - BOX_H / 2}px) rotate(0rad)`;
 
 const HEADER_PATH = [
 	`M18 0 H${BOX_W - 18} A18 18 0 0 1 ${BOX_W} 18 V${HEADER_H} H0 V18 A18 18 0 0 1 18 0 Z`,
-	`M${SLOT.cx - SLOT.w / 2 + 7} ${SLOT.cy - SLOT.h / 2} H${SLOT.cx + SLOT.w / 2 - 7} A7 7 0 0 1 ${SLOT.cx + SLOT.w / 2 - 7} ${SLOT.cy + SLOT.h / 2} H${SLOT.cx - SLOT.w / 2 + 7} A7 7 0 0 1 ${SLOT.cx - SLOT.w / 2 + 7} ${SLOT.cy - SLOT.h / 2} Z`,
+	// Đường bao của lỗ: cung trái → cạnh trên → vòng qua lỗ tròn → cung phải → về.
+	[
+		`M${SLOT.cx - SLOT.w / 2} ${SLOT.cy}`,
+		`A${SLOT_R} ${SLOT_R} 0 0 1 ${SLOT.cx - SLOT.w / 2 + SLOT_R} ${SLOT.cy - SLOT_R}`,
+		`H${SLOT.cx - SLOT.bump}`,
+		`A${SLOT.bump} ${SLOT.bump} 0 0 1 ${SLOT.cx + SLOT.bump} ${SLOT.cy - SLOT_R}`,
+		`H${SLOT.cx + SLOT.w / 2 - SLOT_R}`,
+		`A${SLOT_R} ${SLOT_R} 0 0 1 ${SLOT.cx + SLOT.w / 2} ${SLOT.cy}`,
+		`A${SLOT_R} ${SLOT_R} 0 0 1 ${SLOT.cx + SLOT.w / 2 - SLOT_R} ${SLOT.cy + SLOT_R}`,
+		`H${SLOT.cx - SLOT.w / 2 + SLOT_R}`,
+		`A${SLOT_R} ${SLOT_R} 0 0 1 ${SLOT.cx - SLOT.w / 2} ${SLOT.cy}`,
+		"Z",
+	].join(" "),
 ].join(" ");
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value));
+
+/** Điểm gần nhất còn nằm trong lỗ treo (khe ∪ lỗ tròn trên đỉnh). */
+const clampToHole = (x: number, y: number) => {
+	const spineX = clamp(x, -HOLE_SPINE, HOLE_SPINE);
+	const dx = x - spineX;
+	const dy = y - SLOT_LOCAL.cy;
+	const distance = Math.hypot(dx, dy);
+
+	if (distance <= HOLE_R) return { x, y };
+
+	const stadium = {
+		x: spineX + (dx / distance) * HOLE_R,
+		y: SLOT_LOCAL.cy + (dy / distance) * HOLE_R,
+	};
+
+	const bumpY = y - HOLE_BUMP_CY;
+	const bumpDistance = Math.hypot(x, bumpY);
+
+	if (bumpDistance <= HOLE_BUMP_R) return { x, y };
+
+	const bump = {
+		x: (x / bumpDistance) * HOLE_BUMP_R,
+		y: HOLE_BUMP_CY + (bumpY / bumpDistance) * HOLE_BUMP_R,
+	};
+
+	const toStadium = Math.hypot(x - stadium.x, y - stadium.y);
+	const toBump = Math.hypot(x - bump.x, y - bump.y);
+
+	return toStadium <= toBump ? stadium : bump;
+};
 
 interface HangingToyBoxProps {
 	children?: ReactNode;
@@ -113,15 +160,9 @@ export default function HangingToyBox({
 				const localX = dx * cos + dy * sin;
 				const localY = dy * cos - dx * sin;
 
-				const nearX = clamp(localX, -SLOT_HALF_W, SLOT_HALF_W);
-				const nearY = clamp(
-					localY,
-					SLOT_LOCAL.cy - SLOT_HALF_H,
-					SLOT_LOCAL.cy + SLOT_HALF_H,
-				);
-
-				const offsetX = localX - nearX;
-				const offsetY = localY - nearY;
+				const near = clampToHole(localX, localY);
+				const offsetX = localX - near.x;
+				const offsetY = localY - near.y;
 				if (offsetX === 0 && offsetY === 0) return;
 
 				// Vector đẩy hộp đưa về hệ toạ độ thế giới.
@@ -326,16 +367,6 @@ export default function HangingToyBox({
 			className={`relative size-full overflow-hidden ${className ?? ""}`}
 			ref={arenaRef}
 		>
-			{/* Chốt: nằm dưới lớp bìa cứng nên chỉ nhìn thấy qua lỗ đục. */}
-			<div
-				className="absolute left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-br from-neutral-50 via-neutral-200 to-neutral-400 ring-1 ring-black/25 shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
-				style={{
-					top: PEG.y - PEG.visual / 2,
-					width: PEG.visual,
-					height: PEG.visual,
-				}}
-			/>
-
 			<div
 				className="absolute top-0 left-1/2 will-change-transform"
 				ref={boxRef}
@@ -398,6 +429,16 @@ export default function HangingToyBox({
 					/>
 				</svg>
 			</div>
+
+			{/* Chốt nằm trên cùng: nó nhô ra phía người xem, nên bóng của bìa không đổ lên nó. */}
+			<div
+				className="absolute left-1/2 z-20 -translate-x-1/2 rounded-full bg-gradient-to-br from-neutral-50 via-neutral-200 to-neutral-400 ring-1 ring-black/25 shadow-[0_2px_3px_rgba(0,0,0,0.3)]"
+				style={{
+					top: PEG.y - PEG.visual / 2,
+					width: PEG.visual,
+					height: PEG.visual,
+				}}
+			/>
 		</div>
 	);
 }

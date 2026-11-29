@@ -24,10 +24,16 @@ import Gravity, { type GravityRef } from "./Gravity";
  */
 const BOX_W = 240;
 const BOX_H = 320;
-const HEADER_H = 92;
+const HEADER_H = 76;
 
-/** Khe treo trong hệ toạ độ của hộp (gốc là tâm hộp). */
-const SLOT = { cx: 0, cy: -BOX_H / 2 + 46, w: 46, h: 14 };
+/**
+ * Khe treo: toạ độ tính từ góc trên-trái của hộp, đúng như SVG vẽ ra.
+ * Đây là nguồn duy nhất — phần vật lý tự quy đổi sang hệ tâm hộp bên dưới.
+ */
+const SLOT = { cx: BOX_W / 2, cy: 38, w: 32, h: 14 };
+
+/** Cùng cái khe, trong hệ toạ độ tâm hộp (gốc là tâm hộp). */
+const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
 
 /** Chốt: toạ độ tính từ mép trên khung, bán kính dùng cho cả hình lẫn vật lý. */
 const PEG = { y: 72, r: 5, visual: 13 };
@@ -36,14 +42,20 @@ const PEG = { y: 72, r: 5, visual: 13 };
 const SLOT_HALF_W = SLOT.w / 2 - PEG.r;
 const SLOT_HALF_H = SLOT.h / 2 - PEG.r;
 
+/** Trọng lực dùng chung cho hộp và đồ chơi bên trong. */
+const GRAVITY = 3;
+
+/** Hệ số ma sát của carton trên chốt kim loại. */
+const FRICTION = 0.4;
+
 /** Tâm hộp lúc treo yên: chốt nằm ở mép trên của khe. */
-const REST_CENTER_Y = PEG.y - SLOT.cy + SLOT.h / 2 - PEG.r;
+const REST_CENTER_Y = PEG.y - SLOT_LOCAL.cy + SLOT.h / 2 - PEG.r;
 
 /** Transform đầu tiên, dùng cho cả HTML render ở server. */
 const REST_TRANSFORM = `translate(0px, ${REST_CENTER_Y - BOX_H / 2}px) rotate(0rad)`;
 
 const HEADER_PATH = [
-	"M18 0 H222 A18 18 0 0 1 240 18 V92 H0 V18 A18 18 0 0 1 18 0 Z",
+	`M18 0 H${BOX_W - 18} A18 18 0 0 1 ${BOX_W} 18 V${HEADER_H} H0 V18 A18 18 0 0 1 18 0 Z`,
 	`M${SLOT.cx - SLOT.w / 2 + 7} ${SLOT.cy - SLOT.h / 2} H${SLOT.cx + SLOT.w / 2 - 7} A7 7 0 0 1 ${SLOT.cx + SLOT.w / 2 - 7} ${SLOT.cy + SLOT.h / 2} H${SLOT.cx - SLOT.w / 2 + 7} A7 7 0 0 1 ${SLOT.cx - SLOT.w / 2 + 7} ${SLOT.cy - SLOT.h / 2} Z`,
 ].join(" ");
 
@@ -80,11 +92,11 @@ export default function HangingToyBox({
 
 			const engine = Engine.create();
 			engine.gravity.x = 0;
-			engine.gravity.y = 1;
+			engine.gravity.y = GRAVITY;
 			engine.positionIterations = 8;
 
 			const body = Bodies.rectangle(width / 2, REST_CENTER_Y, BOX_W, BOX_H, {
-				frictionAir: 0.012,
+				frictionAir: 0.02,
 				density: 0.0012,
 			});
 
@@ -104,8 +116,8 @@ export default function HangingToyBox({
 				const nearX = clamp(localX, -SLOT_HALF_W, SLOT_HALF_W);
 				const nearY = clamp(
 					localY,
-					SLOT.cy - SLOT_HALF_H,
-					SLOT.cy + SLOT_HALF_H,
+					SLOT_LOCAL.cy - SLOT_HALF_H,
+					SLOT_LOCAL.cy + SLOT_HALF_H,
 				);
 
 				const offsetX = localX - nearX;
@@ -152,6 +164,35 @@ export default function HangingToyBox({
 					body,
 					body.angularVelocity +
 						(rx * impulse * ny - ry * impulse * nx) / body.inertia,
+				);
+
+				// Ma sát tiếp tuyến tại chốt, chặn bởi μ·|xung pháp tuyến|. Thiếu nó thì
+				// hộp trượt qua lại trong khe rất lâu và trông như đang lơ lửng.
+				const tangentX = -ny;
+				const tangentY = nx;
+				const contactVx = body.velocity.x - body.angularVelocity * ry;
+				const contactVy = body.velocity.y + body.angularVelocity * rx;
+				const tangentSpeed = contactVx * tangentX + contactVy * tangentY;
+				const tangentLever = rx * tangentY - ry * tangentX;
+				const tangentMass =
+					1 / body.mass + (tangentLever * tangentLever) / body.inertia;
+				const frictionLimit = FRICTION * Math.abs(impulse);
+				const frictionImpulse = clamp(
+					-tangentSpeed / tangentMass,
+					-frictionLimit,
+					frictionLimit,
+				);
+
+				Body.setVelocity(body, {
+					x: body.velocity.x + (frictionImpulse * tangentX) / body.mass,
+					y: body.velocity.y + (frictionImpulse * tangentY) / body.mass,
+				});
+				Body.setAngularVelocity(
+					body,
+					body.angularVelocity +
+						(rx * frictionImpulse * tangentY -
+							ry * frictionImpulse * tangentX) /
+							body.inertia,
 				);
 			};
 
@@ -227,10 +268,10 @@ export default function HangingToyBox({
 
 			const paint = () => {
 				boxElement.style.transform = `translate(${body.position.x - width / 2}px, ${body.position.y - BOX_H / 2}px) rotate(${body.angle}rad)`;
-				// Trọng lực trong hệ của hộp: "xuống" xoay theo góc nghiêng.
+				// Trong hệ của hộp, "xuống" là trọng lực thế giới xoay ngược góc nghiêng.
 				gravityRef.current?.setGravity(
-					Math.sin(body.angle),
-					Math.cos(body.angle),
+					Math.sin(body.angle) * GRAVITY,
+					Math.cos(body.angle) * GRAVITY,
 				);
 			};
 
@@ -307,38 +348,50 @@ export default function HangingToyBox({
 			>
 				{/* Khay nhựa trong: đồ chơi sống ở đây. */}
 				<div
-					className="absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[18px] border-x border-b border-neutral-300/70 bg-background/50 dark:border-neutral-700"
+					className="absolute inset-x-0 bottom-0 rounded-b-2xl border-x border-b border-neutral-300/80 bg-background shadow-lg/30 dark:border-neutral-700"
 					style={{ top: HEADER_H }}
 				>
-					<Gravity
-						ref={gravityRef}
-						gravity={{ x: 0, y: 1 }}
-						grabCursor={false}
-						isDraggable={false}
-						autoStart={!prefersReducedMotion}
-						className="overflow-hidden rounded-b-[18px]"
-					>
-						{children}
-					</Gravity>
+					<div className="absolute inset-0 overflow-hidden rounded-b-2xl">
+						<Gravity
+							ref={gravityRef}
+							gravity={{ x: 0, y: GRAVITY }}
+							grabCursor={false}
+							isDraggable={false}
+							autoStart={!prefersReducedMotion}
+							className="rounded-b-2xl"
+						>
+							{children}
+						</Gravity>
+					</div>
 
-					<div className="pointer-events-none absolute inset-0 rounded-b-[18px] inset-shadow-[0_0_12px_10px_rgba(255,255,255,0.55)]" />
-					<div className="pointer-events-none absolute inset-0 rounded-b-[18px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
+					{/* Vệt sáng và viền trong, vẽ đè lên đồ chơi để ra chất nhựa. */}
+					<div className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[linear-gradient(118deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0.12)_26%,transparent_44%)]" />
+					<div className="pointer-events-none absolute inset-0 rounded-b-2xl inset-shadow-[0_0_12px_10px_rgba(255,255,255,0.65)]" />
+					<div className="pointer-events-none absolute inset-0 rounded-b-2xl shadow-[inset_0_1px_3px_rgba(0,0,0,0.14)]" />
 				</div>
 
 				{/* Bìa cứng có lỗ đục thật: fill-rule="evenodd" để khe trong suốt. */}
 				<svg
 					aria-hidden="true"
-					className="absolute inset-x-0 top-0 w-full [filter:drop-shadow(0_6px_10px_rgba(0,0,0,0.18))]"
+					className="absolute inset-x-0 top-0 w-full [filter:drop-shadow(0_5px_8px_rgba(0,0,0,0.22))]"
 					height={HEADER_H}
 					viewBox={`0 0 ${BOX_W} ${HEADER_H}`}
 				>
+					<defs>
+						<linearGradient id="pack-paper" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stopColor="currentColor" stopOpacity="0.14" />
+							<stop offset="0.45" stopColor="currentColor" stopOpacity="0" />
+							<stop offset="1" stopColor="currentColor" stopOpacity="0.1" />
+						</linearGradient>
+					</defs>
 					<path
-						className="fill-amber-50 dark:fill-stone-800"
+						className="fill-amber-50 text-amber-900 dark:fill-stone-800 dark:text-black"
 						d={HEADER_PATH}
 						fillRule="evenodd"
 					/>
+					<path d={HEADER_PATH} fill="url(#pack-paper)" fillRule="evenodd" />
 					<path
-						className="fill-none stroke-black/15"
+						className="fill-none stroke-black/20"
 						d={HEADER_PATH}
 						fillRule="evenodd"
 						strokeWidth={1}

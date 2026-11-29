@@ -1,0 +1,11 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<section class:list={["full-bleed grid grid-cols-subgrid gap-y-2", className]}>
+  <slot />
+</section>

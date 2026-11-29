@@ -25,10 +25,14 @@ export const button = tv({
 			default: "",
 			icon: "py-1 px-1",
 		},
+		disabled: {
+			true: "cursor-not-allowed opacity-50 pointer-events-none",
+		},
 	},
 	defaultVariants: {
 		variant: "default",
 		size: "default",
+		disabled: false,
 	},
 });
 

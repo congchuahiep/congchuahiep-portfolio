@@ -1,0 +1,6 @@
+.undraggable {
+  -webkit-user-drag: none; /* For Webkit browsers like Chrome and Safari */
+  -moz-user-drag: none; /* For Mozilla Firefox */
+  -ms-user-drag: none; /* For Microsoft Edge/IE */
+  user-select: none;
+}

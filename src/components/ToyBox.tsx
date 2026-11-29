@@ -1,5 +1,6 @@
 import { MatterBody } from "@/components/Gravity";
 import GravityToyBox from "@/components/GravityToyBox";
+import AngryCodeIcon from "./icons/AngryCode";
 
 const ToyBox = () => {
 	return (
@@ -17,23 +18,24 @@ const ToyBox = () => {
 					<MatterBody
 						matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
 						isDraggable={false}
-						x="25%"
-						y="60%"
+						x="20%"
+						y="40%"
 					>
 						<img
 							src="emmet-running.png"
-							className="w-16 h-auto rounded-lg md:w-24 opacity-90 undraggable"
+							className="w-14 h-auto rounded-lg md:w-20 undraggable"
 							alt="a lego figure running"
 						/>
 					</MatterBody>
+
 					<MatterBody
 						matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
 						isDraggable={false}
 						x="72%"
-						y="60%"
+						y="10%"
 					>
 						<div className="rotate-12">
-							<div className="p-2 text-xs text-blue-900 bg-red-300 rounded-md">
+							<div className="p-1 text-tiny text-blue-900 bg-red-300 rounded-md">
 								btw, this is an <br /> angry code monster
 							</div>
 							<img
@@ -41,7 +43,7 @@ const ToyBox = () => {
 								src="curvy-arrow.svg"
 								alt="curvy arrow"
 							/>
-							{/*<AngryCode className="w-16 h-auto md:w-24 fill-blue-600" />*/}
+							<AngryCodeIcon className="w-12 h-auto md:w-16 fill-blue-600" />
 						</div>
 					</MatterBody>
 				</GravityToyBox>

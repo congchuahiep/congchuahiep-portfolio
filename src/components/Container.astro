@@ -1,28 +1,33 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import { cn } from "tailwind-variants";
 
-interface Props {
-  class?: string;
-}
+type Props = HTMLAttributes<"button">;
 
-const { class: className } = Astro.props;
+const { class: className, ...props } = Astro.props;
 ---
 
-<section class={cn("container *:col-[content]", className)}>
+<section class={cn("container *:col-[content]", className)} {...props}>
   <slot />
 </section>
 
 <style>
   .container {
+    --content-col: 42rem;
+    --gutter-col: 200px;
+    --edge: 18px;
     display: grid;
-    grid-template-columns: [full-start] 1fr [wide-start] 200px [content-start] 42rem [content-end] 200px [wide-end] 1fr [full-end];
+    grid-template-columns:
+      [full-start] 1fr [wide-start] var(--gutter-col)
+      [content-start] var(--content-col) [content-end] var(--gutter-col)
+      [wide-end] 1fr [full-end];
     max-width: 100% !important;
   }
 
   @media screen and (max-width: calc(42rem + 280px)) {
     .container {
       display: grid;
-      grid-template-columns: 18px 1fr 18px;
+      grid-template-columns: var(--edge) 1fr var(--edge);
       grid-template-areas:
         ". content ."
         "full full full"

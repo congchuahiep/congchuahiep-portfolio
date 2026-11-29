@@ -9,3 +9,19 @@
 .container > .full-bleed {
   grid-column: full;
 }
+
+.content-gutter {
+  padding-inline: calc(
+    var(--gutter-col, 200px) +
+      max(
+        0px,
+        (100% - var(--content-col, 42rem) - 2 * var(--gutter-col, 200px)) / 2
+      )
+  );
+}
+
+@media screen and (max-width: calc(42rem + 280px)) {
+  .content-gutter {
+    padding-inline: var(--edge, 18px);
+  }
+}

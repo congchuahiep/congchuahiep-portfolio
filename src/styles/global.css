@@ -7,6 +7,7 @@
 @import "./theme-toggle-animation.css";
 @import "./container.css";
 @import "./font.css";
+@import "./undraggable.css";
 
 @custom-variant dark (&: where(.dark, .dark *));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -71,6 +72,8 @@ html.dark {
   --font-serif: var(--font-serif);
   --font-westgate: var(--font-westgate);
   --font-finesse: var(--font-finesse);
+
+  --text-tiny: 0.625rem;
 }
 
 @layer base {

@@ -7,7 +7,23 @@ import ToyBox from "@/components/ToyBox.tsx";
 import Button from "@/components/ui/Button.astro";
 import Frame from "@/components/ui/Frame.astro";
 import Layout from "../layouts/Layout.astro";
-import ContributionSkyline from "@/components/GitContributeGraph";
+import SpotlightCard from "@/components/SpotlightCard.tsx";
+import ProjectCarousel, {
+  type CarouselItem,
+} from "@/components/ProjectCarousel";
+import Section from "@/components/Section.astro";
+import { button } from "@/components/ui/buttonVariants";
+
+const giayItems: CarouselItem[] = [
+  { type: "image", src: "/images/giay-1.avif" },
+  { type: "image", src: "/images/macos-tahoe.jpeg" },
+  { type: "image", src: "/images/giay-1.avif" },
+];
+
+const winGlideItems: CarouselItem[] = [
+  { type: "video", src: "/videos/win-glide-1.webm" },
+  { type: "image", src: "/images/win-glide-1.avif" },
+];
 ---
 
 <Layout>
@@ -27,24 +43,114 @@ import ContributionSkyline from "@/components/GitContributeGraph";
       </p>
 
       <div class="flex justify-end gap-2 w-full">
-        <Button variant="outline" class="will-change-transform">
+        <a
+          href="#project"
+          class={button({ variant: "outline" })}
+          data-cuelume-tap
+        >
           See my work <ArrowDownIcon class="size-4" />
-        </Button>
+        </a>
 
         <Button variant="primary" class="will-change-transform">Contact</Button>
       </div>
     </div>
   </Container>
 
-  <Container>
+  <Container id="project" class="space-y-4 scroll-mt-24">
     <div class="mt-12">
-      <h2 data-parallax-words="1.3 1">Dự án mình làm</h2>
+      <h2 data-parallax-words="1.3 1" class="text-center">Dự án mình làm</h2>
     </div>
 
-    <div class="space-y-4">
-      <h2 data-parallax-words="1.3 1">Ứng dụng mình dùng</h2>
+    <Section>
+      <div class="col-[content] flex flex-col gap-4 mb-2">
+        <h3
+          data-parallax-words="1.3 1"
+          data-parallax-clip="0.25em"
+          class="text-red-700"
+        >
+          Thời khoá biểu
+        </h3>
 
-      <Frame class="h-60 relative">
+        <p>
+          Hệ thống giúp tạo thời khoá biểu nhanh chóng, giảm thiểu xử lý những
+          công việc nặng nhọc và phức tạp cho nhà trường. Với hơn 30 loại ràng
+          buộc khác nhau, hệ thống đủ khả năng tạo ra một thời khoá biểu hoàn
+          chỉnh chỉ trong vài phút.
+        </p>
+      </div>
+
+      <div data-parallax-words="1.3 1" class="col-[full-start/full-end]">
+        <ProjectCarousel client:visible className="content-gutter" />
+      </div>
+    </Section>
+
+    <Section>
+      <div class="col-[content] flex flex-col gap-4 mb-2">
+        <h3
+          data-parallax-words="1.3"
+          data-parallax-clip="0.25em"
+          data-parallax-zone-top="0.1"
+          data-parallax-zone-bottom="0.3"
+          class="text-red-700"
+        >
+          Giấy
+        </h3>
+
+        <p class="text-pretty">
+          Giấy là ứng dụng quản lý tri thức và ghi chú cá nhân, lấy cảm hứng rất
+          nhiều từ Notion. Nhưng thay vì cố để thành một hệ thống all-in-one như
+          Notion, thì Giấy chú trọng vào việc tạo không gian lưu trữ tri thức
+          nhiều hơn. Với tính năng đặc biệt local-first
+          <i>(mọi dữ liệu được ưu tiên lưu trữ dưới máy tính)</i>{" "}
+          nhưng vẫn hỗ trợ khả năng cộng tác tận răng.
+        </p>
+      </div>
+
+      <div class="col-[full-start/full-end]">
+        <ProjectCarousel
+          client:visible
+          className="content-gutter"
+          items={giayItems}
+        />
+      </div>
+    </Section>
+
+    <Section>
+      <div class="col-[content] flex flex-col gap-4 mb-2">
+        <h3
+          data-parallax-words="1.3"
+          data-parallax-clip="0.25em"
+          data-parallax-zone-top="0.1"
+          data-parallax-zone-bottom="0.3"
+          class="text-red-700"
+        >
+          WinGlide
+        </h3>
+
+        <p class="text-pretty">
+          WinGlide là công cụ tiện ích Windows 11, cho phép người dùng điều
+          hướng ứng dụng và virtual desktop bằng bàn phím thay vì phụ thuộc vào
+          chuột. Hiển thị Virtual Desktop Indicator để người dùng luôn nhận biết
+          được workspace hiện tại. Được phát triển bằng Rust với định hướng hiệu
+          năng cao và tiêu thụ tài nguyên tối thiểu.
+        </p>
+      </div>
+
+      <div class="col-[full-start/full-end]">
+        <ProjectCarousel
+          client:visible
+          className="content-gutter"
+          items={winGlideItems}
+        />
+      </div>
+    </Section>
+
+    <div class="mt-12 mb-4">
+      <h2 data-parallax-words="1.3 1" data-parallax-clip="0.5em">Đồ tự chế</h2>
+    </div>
+
+    <div class="wide-bleed grid auto-rows-[15rem] grid-cols-8 gap-4">
+      <Frame class="h-60 relative wide-bleed col-span-5">
         <img
           src="/images/macos-tahoe-light.jpeg"
           class="dark:hidden absolute size-full inset-0 object-cover object-[0%_75%]"
@@ -55,20 +161,36 @@ import ContributionSkyline from "@/components/GitContributeGraph";
         />
 
         <Dock
-          client:only="react"
+          client:visible
           className="absolute left-1/2 right-1/2 bottom-6 z-20 w-fit translate-x-[-50%]"
         />
       </Frame>
 
-      <Frame class="h-[420px]">
+      <Frame class="h-full min-h-0 flex-1 col-span-3 row-span-2">
         <ToyBox client:only="react" />
       </Frame>
+
+      <Frame class="h-full col-span-2 row-span-2">
+        <SpotlightCard client:visible className="">
+          <div class="flex h-full flex-col justify-between p-6">
+            <span
+              class="text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase"
+            >
+              Pointer · Spring
+            </span>
+
+            <div class="max-w-sm space-y-1">
+              <p class="font-westgate text-4xl">Spotlight Card</p>
+              <p class="text-sm text-pretty text-muted-foreground">
+                Vệt sáng và độ nghiêng bám con trỏ, có quán tính bằng spring. Di
+                chuột không gây re-render React lần nào.
+              </p>
+            </div>
+          </div>
+        </SpotlightCard></Frame
+      >
     </div>
 
     <div class="mt-52"></div>
-
-    <div class="mx-auto w-full max-w-[980px]">
-      <ContributionSkyline client:only="react" endDate="2017-11-08" />
-    </div>
   </Container>
 </Layout>

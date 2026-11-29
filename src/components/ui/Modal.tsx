@@ -334,12 +334,12 @@ function ModalBody({
 	return (
 		<ModalTransitionContext.Provider value={ctx}>
 			<div className="fixed inset-0 z-50 flex items-center justify-center">
-				        <motion.div
-				          className="absolute inset-0 size-full bg-stone-500/20 dark:bg-stone-900/20 backdrop-blur-md"
-				          style={{ opacity: backdropOpacity }}
-				          data-cuelume-close
-				          onClick={onClose}
-				        />
+				<motion.div
+					className="absolute inset-0 size-full bg-stone-500/20 dark:bg-stone-900/20 backdrop-blur-md"
+					style={{ opacity: backdropOpacity }}
+					data-cuelume-close
+					onClick={onClose}
+				/>
 				<motion.div
 					className="relative w-full pointer-events-none"
 					role="dialog"
@@ -358,7 +358,11 @@ function ModalBody({
 					>
 						{children}
 					</Flipper>
-					{/* Layer cho icon bay: neo theo box ĐO ĐƯỢC của panel nên khớp dù panel full-width. */}
+
+					{/*
+					  Layer cho icon bay: neo theo box ĐO ĐƯỢC của panel nên khớp dù
+					  panel full-width.
+					*/}
 					<div
 						ref={setOverlayEl}
 						className="pointer-events-none fixed"

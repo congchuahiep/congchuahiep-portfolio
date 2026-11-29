@@ -8,6 +8,7 @@ const ToyBox = () => {
 			<HangingToyBox>
 				<MatterBody
 					matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
+					hitbox={0.7}
 					isDraggable={false}
 					x="30%"
 					y="20%"
@@ -21,6 +22,7 @@ const ToyBox = () => {
 
 				<MatterBody
 					matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
+					hitbox={0.7}
 					isDraggable={false}
 					x="72%"
 					y="8%"

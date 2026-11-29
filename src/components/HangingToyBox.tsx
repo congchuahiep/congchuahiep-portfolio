@@ -62,7 +62,20 @@ const FRICTION = 0.4;
 const GRAVITY_PER_UNIT = 0.001 * 16.666 ** 2;
 
 /** Chặn cú xóc để va đập ở chốt không bắn đồ chơi ra khỏi khay. */
-const MAX_SHAKE = 8;
+const MAX_SHAKE = 12;
+
+/**
+ * Độ "nhún" của ràng buộc, tính bằng px.
+ *
+ * Lỗ treo chỉ cho hộp đi khoảng 3px theo phương thẳng đứng, nên nếu cứng thì kéo
+ * lên xuống bị chặn ngay và chỉ còn xoay. Khi đang cầm thì cho lún nhiều hơn hẳn,
+ * nhờ vậy mới xóc được; buông ra thì ràng buộc siết lại.
+ */
+const REST_GIVE = 0.5;
+const DRAG_GIVE = 18;
+
+/** Mỗi bước chỉ sửa một phần độ lún, để va chạm ở chốt có độ đàn hồi. */
+const COMPLIANCE = 0.45;
 
 const SLOT_R = SLOT.h / 2;
 
@@ -168,6 +181,7 @@ export default function HangingToyBox({
 			});
 
 			const peg = { x: width / 2, y: PEG.y };
+			let grabbed = false;
 
 			// Pin-in-slot: chốt là điểm cố định, hộp phải luôn bao quanh nó.
 			const keepPegInSlot = () => {
@@ -185,9 +199,15 @@ export default function HangingToyBox({
 				const offsetY = localY - near.y;
 				if (offsetX === 0 && offsetY === 0) return;
 
+				// Phần lún vượt mức cho phép thì sửa đứt, phần còn lại sửa mềm để có đàn hồi.
+				const distance = Math.hypot(offsetX, offsetY);
+				const give = grabbed ? DRAG_GIVE : REST_GIVE;
+				const excess = Math.max(0, distance - give);
+				const scale = (excess + (distance - excess) * COMPLIANCE) / distance;
+
 				// Vector đẩy hộp đưa về hệ toạ độ thế giới.
-				const pushX = offsetX * cos - offsetY * sin;
-				const pushY = offsetX * sin + offsetY * cos;
+				const pushX = offsetX * scale * cos - offsetY * scale * sin;
+				const pushY = offsetX * scale * sin + offsetY * scale * cos;
 
 				// `Body.setPosition` tự dời `positionPrev` theo cùng một delta, nên vận tốc
 				// không bị cú dịch này bơm thêm.
@@ -291,10 +311,12 @@ export default function HangingToyBox({
 					pointA: { x, y },
 					bodyB: body,
 					pointB: { x: dx * cos - dy * sin, y: dx * sin + dy * cos },
-					stiffness: 0.12,
-					damping: 0.08,
+					stiffness: 0.25,
+					damping: 0.1,
 				});
 				World.add(engine.world, grabbable);
+
+				grabbed = true;
 
 				grabbedPointer = event.pointerId;
 				arena.setPointerCapture(event.pointerId);
@@ -313,6 +335,7 @@ export default function HangingToyBox({
 
 				World.remove(engine.world, grabbable);
 				grabbable = null;
+				grabbed = false;
 
 				if (grabbedPointer !== -1 && arena.hasPointerCapture(grabbedPointer)) {
 					arena.releasePointerCapture(grabbedPointer);

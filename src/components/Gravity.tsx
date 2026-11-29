@@ -52,6 +52,8 @@ type MatterBodyProps = {
 	isDraggable?: boolean;
 	bodyType?: "rectangle" | "circle" | "svg";
 	sampleLength?: number;
+	/** Tỉ lệ hitbox so với kích thước hiển thị (1 = khít). Nhỏ hơn thì ít kẹt hơn. */
+	hitbox?: number;
 	x?: number | string;
 	y?: number | string;
 	angle?: number;
@@ -90,6 +92,7 @@ export const MatterBody = ({
 	bodyType = "rectangle",
 	isDraggable = true,
 	sampleLength = 15,
+	hitbox = 1,
 	x = 0,
 	y = 0,
 	angle = 0,
@@ -108,6 +111,7 @@ export const MatterBody = ({
 			bodyType,
 			sampleLength,
 			isDraggable,
+			hitbox,
 			x,
 			y,
 			angle,
@@ -165,14 +169,25 @@ const Gravity = forwardRef<GravityRef, GravityProps>(
 		const registerElement = useCallback(
 			(id: string, element: HTMLElement, props: MatterBodyProps) => {
 				if (!canvas.current) return;
-				const width = element.offsetWidth;
-				const height = element.offsetHeight;
+				// Hitbox có thể nhỏ hơn phần hiển thị, để vật bớt kẹt trong khay hẹp.
+				const hitbox = props.hitbox ?? 1;
+				const width = element.offsetWidth * hitbox;
+				const height = element.offsetHeight * hitbox;
 				const canvasRect = canvas.current!.getBoundingClientRect();
 
 				const angle = (props.angle || 0) * (Math.PI / 180);
 
-				const x = calculatePosition(props.x, canvasRect.width, width);
-				const y = calculatePosition(props.y, canvasRect.height, height);
+				// Vị trí vẫn tính theo kích thước hiển thị để tâm body trùng tâm phần tử.
+				const x = calculatePosition(
+					props.x,
+					canvasRect.width,
+					element.offsetWidth,
+				);
+				const y = calculatePosition(
+					props.y,
+					canvasRect.height,
+					element.offsetHeight,
+				);
 
 				let body;
 				if (props.bodyType === "circle") {

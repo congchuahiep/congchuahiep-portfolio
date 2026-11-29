@@ -20,6 +20,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useId,
 	useImperativeHandle,
 	useRef,
 	useState,
@@ -64,6 +65,8 @@ export type GravityRef = {
 	// Áp dụng khả năng tương tác vật lý với các component bên ngoài
 	applyForce: (forceX: number, forceY: number) => void;
 	applyImpulse: (velocityX: number, velocityY: number) => void;
+	// "Hướng xuống" của world, để hộp chứa có thể xoay mà trọng lực vẫn đúng
+	setGravity: (x: number, y: number) => void;
 };
 
 const GravityContext = createContext<{
@@ -93,12 +96,13 @@ export const MatterBody = ({
 	...props
 }: MatterBodyProps) => {
 	const elementRef = useRef<HTMLDivElement>(null);
-	const idRef = useRef(Math.random().toString(36).substring(7));
+	// `useId` thay cho id ngẫu nhiên: giá trị khớp nhau giữa server và client.
+	const id = useId();
 	const context = useContext(GravityContext);
 
 	useEffect(() => {
 		if (!elementRef.current || !context) return;
-		context.registerElement(idRef.current, elementRef.current, {
+		context.registerElement(id, elementRef.current, {
 			children,
 			matterBodyOptions,
 			bodyType,
@@ -111,7 +115,7 @@ export const MatterBody = ({
 		});
 
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		return () => context.unregisterElement(idRef.current);
+		return () => context.unregisterElement(id);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [props, children, matterBodyOptions, isDraggable]);
 
@@ -510,6 +514,10 @@ const Gravity = forwardRef<GravityRef, GravityProps>(
 							y: body.velocity.y + scaledVelY,
 						});
 					});
+				},
+				setGravity: (x: number, y: number) => {
+					engine.current.gravity.x = x;
+					engine.current.gravity.y = y;
 				},
 			}),
 			[startEngine, stopEngine],

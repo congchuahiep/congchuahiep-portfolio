@@ -8,6 +8,7 @@ import {
 	World,
 } from "matter-js";
 import { type ReactNode, useEffect, useRef } from "react";
+import { cn } from "tailwind-variants";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import Gravity, { type GravityRef } from "./Gravity";
 
@@ -25,13 +26,22 @@ import Gravity, { type GravityRef } from "./Gravity";
  */
 const BOX_W = 240;
 const BOX_H = 320;
-const HEADER_H = 76;
+
+/** Mép trên của khay nhựa: phần bìa phía trên dành cho lỗ treo. */
+const BLISTER_TOP = 76;
+
+/** Bìa lộ ra bao nhiêu quanh khay nhựa — đây chính là "padding" của tấm ngoài. */
+const CARD_PAD = 10;
+
+/** Màu tấm bìa ngoài. Đổi ở hai dòng này là đổi cả bìa lẫn chữ/viền của nó. */
+const CARD_FILL = "fill-amber-50 dark:fill-stone-800";
+const CARD_INK = "text-amber-900 dark:text-black";
 
 /**
  * Lỗ treo: toạ độ tính từ góc trên-trái của hộp, đúng như SVG vẽ ra.
- * Đây là nguồn duy nhất — phần vật lý tự quy đổi sang hệ tâm hộp bên dưới.
+ * Đây là nguồn duy nhất, phần vật lý tự quy đổi sang hệ tâm hộp bên dưới.
  */
-const SLOT = { cx: BOX_W / 2, cy: 40, w: 46, h: 16, bump: 14 };
+const SLOT = { cx: BOX_W / 2, cy: 40, w: 48, h: 16, bump: 8 };
 
 /** Cùng cái lỗ, trong hệ toạ độ tâm hộp (gốc là tâm hộp). */
 const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
@@ -40,7 +50,7 @@ const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
 const PEG = { y: 72, r: 6, visual: 12 };
 
 /** Trọng lực dùng chung cho hộp và đồ chơi bên trong. */
-const GRAVITY = 3;
+const GRAVITY = 5;
 
 /** Hệ số ma sát của carton trên chốt kim loại. */
 const FRICTION = 0.4;
@@ -59,8 +69,9 @@ const REST_CENTER_Y = PEG.y - (HOLE_BUMP_CY - HOLE_BUMP_R);
 /** Transform đầu tiên, dùng cho cả HTML render ở server. */
 const REST_TRANSFORM = `translate(0px, ${REST_CENTER_Y - BOX_H / 2}px) rotate(0rad)`;
 
-const HEADER_PATH = [
-	`M18 0 H${BOX_W - 18} A18 18 0 0 1 ${BOX_W} 18 V${HEADER_H} H0 V18 A18 18 0 0 1 18 0 Z`,
+const CARD_PATH = [
+	// Tấm bìa phủ cả hộp, bo góc 18.
+	`M18 0 H${BOX_W - 18} A18 18 0 0 1 ${BOX_W} 18 V${BOX_H - 18} A18 18 0 0 1 ${BOX_W - 18} ${BOX_H} H18 A18 18 0 0 1 0 ${BOX_H - 18} V18 A18 18 0 0 1 18 0 Z`,
 	// Đường bao của lỗ: cung trái → cạnh trên → vòng qua lỗ tròn → cung phải → về.
 	[
 		`M${SLOT.cx - SLOT.w / 2} ${SLOT.cy}`,
@@ -364,7 +375,7 @@ export default function HangingToyBox({
 
 	return (
 		<div
-			className={`relative size-full overflow-hidden ${className ?? ""}`}
+			className={cn("relative size-full overflow-hidden", className)}
 			ref={arenaRef}
 		>
 			<div
@@ -377,57 +388,65 @@ export default function HangingToyBox({
 					transform: REST_TRANSFORM,
 				}}
 			>
-				{/* Khay nhựa trong: đồ chơi sống ở đây. */}
-				<div
-					className="absolute inset-x-0 bottom-0 rounded-b-2xl border-x border-b border-neutral-300/80 bg-background shadow-lg/30 dark:border-neutral-700"
-					style={{ top: HEADER_H }}
+				{/* Tấm bìa ngoài phủ cả hộp, đục lỗ treo ở trên. */}
+				<svg
+					aria-hidden="true"
+					className={cn(
+						"absolute inset-0 size-full",
+						"filter-[drop-shadow(0_5px_8px_rgba(0,0,0,0.22))]",
+						CARD_INK,
+					)}
+					viewBox={`0 0 ${BOX_W} ${BOX_H}`}
 				>
-					<div className="absolute inset-0 overflow-hidden rounded-b-2xl">
+					<defs>
+						<linearGradient id="pack-paper" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stopColor="currentColor" stopOpacity="0.14" />
+							<stop offset="0.6" stopColor="currentColor" stopOpacity="0" />
+							<stop offset="1" stopColor="currentColor" stopOpacity="0.1" />
+						</linearGradient>
+					</defs>
+					<path className={CARD_FILL} d={CARD_PATH} fillRule="evenodd" />
+					<path d={CARD_PATH} fill="url(#pack-paper)" fillRule="evenodd" />
+					<path
+						className="fill-none stroke-black/20"
+						d={CARD_PATH}
+						fillRule="evenodd"
+						strokeWidth={1}
+					/>
+				</svg>
+
+				{/* Khay nhựa dán lên bìa: đệm vào trong để bìa lộ ra một viền. */}
+				<div
+					className={cn(
+						"absolute cursor-grab active:cursor-grabbing",
+						"rounded-2xl bg-white/60 ring-1 ring-white/70",
+						"shadow-[0_2px_6px_rgba(0,0,0,0.18)]",
+						"dark:bg-white/10 dark:ring-white/25",
+					)}
+					style={{
+						top: BLISTER_TOP,
+						left: CARD_PAD,
+						right: CARD_PAD,
+						bottom: CARD_PAD,
+					}}
+				>
+					<div className="absolute inset-[3px] overflow-hidden rounded-[11px] bg-background">
 						<Gravity
 							ref={gravityRef}
 							gravity={{ x: 0, y: GRAVITY }}
 							grabCursor={false}
 							isDraggable={false}
 							autoStart={!prefersReducedMotion}
-							className="rounded-b-2xl"
+							className="rounded-[11px] undraggable"
 						>
 							{children}
 						</Gravity>
+
+						{/* Viền sáng bên trong, vẽ đè lên đồ chơi để ra độ dày của nhựa. */}
+						<div className="pointer-events-none absolute inset-0 rounded-[11px] inset-shadow-[0_0_4px_8px_rgba(255,255,255,0.65)]" />
+						<div className="pointer-events-none absolute inset-0 rounded-[11px] shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
 					</div>
-
-					{/* Vệt sáng và viền trong, vẽ đè lên đồ chơi để ra chất nhựa. */}
-					<div className="pointer-events-none absolute inset-0 rounded-b-2xl bg-[linear-gradient(118deg,rgba(255,255,255,0.55)_0%,rgba(255,255,255,0.12)_26%,transparent_44%)]" />
-					<div className="pointer-events-none absolute inset-0 rounded-b-2xl inset-shadow-[0_0_12px_10px_rgba(255,255,255,0.65)]" />
-					<div className="pointer-events-none absolute inset-0 rounded-b-2xl shadow-[inset_0_1px_3px_rgba(0,0,0,0.14)]" />
 				</div>
-
-				{/* Bìa cứng có lỗ đục thật: fill-rule="evenodd" để khe trong suốt. */}
-				<svg
-					aria-hidden="true"
-					className="absolute inset-x-0 top-0 w-full [filter:drop-shadow(0_5px_8px_rgba(0,0,0,0.22))]"
-					height={HEADER_H}
-					viewBox={`0 0 ${BOX_W} ${HEADER_H}`}
-				>
-					<defs>
-						<linearGradient id="pack-paper" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stopColor="currentColor" stopOpacity="0.14" />
-							<stop offset="0.45" stopColor="currentColor" stopOpacity="0" />
-							<stop offset="1" stopColor="currentColor" stopOpacity="0.1" />
-						</linearGradient>
-					</defs>
-					<path
-						className="fill-amber-50 text-amber-900 dark:fill-stone-800 dark:text-black"
-						d={HEADER_PATH}
-						fillRule="evenodd"
-					/>
-					<path d={HEADER_PATH} fill="url(#pack-paper)" fillRule="evenodd" />
-					<path
-						className="fill-none stroke-black/20"
-						d={HEADER_PATH}
-						fillRule="evenodd"
-						strokeWidth={1}
-					/>
-				</svg>
 			</div>
 
 			{/* Chốt nằm trên cùng: nó nhô ra phía người xem, nên bóng của bìa không đổ lên nó. */}

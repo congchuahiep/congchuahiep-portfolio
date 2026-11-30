@@ -12,6 +12,7 @@ import ProjectCarousel, {
   type CarouselItem,
 } from "@/components/ProjectCarousel";
 import Section from "@/components/layout/Section.astro";
+import Knob from "@/components/ui/Knob.tsx";
 import { button } from "@/components/ui/buttonVariants";
 
 const giayItems: CarouselItem[] = [
@@ -170,7 +171,7 @@ const winGlideItems: CarouselItem[] = [
         <ToyBox client:only="react" />
       </Frame>
 
-      <Frame class="h-full col-span-2 row-span-2">
+      <Frame class="h-full col-span-3 row-span-1">
         <SpotlightCard client:visible className="">
           <div class="flex h-full flex-col justify-between p-6">
             <span
@@ -189,6 +190,12 @@ const winGlideItems: CarouselItem[] = [
           </div>
         </SpotlightCard></Frame
       >
+
+      <Frame class="h-full col-span-2 row-span-1">
+        <div class="grid h-full place-items-center">
+          <Knob client:visible label="Âm lượng" defaultValue={7} />
+        </div>
+      </Frame>
     </div>
 
     <div class="mt-52"></div>

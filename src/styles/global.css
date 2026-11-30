@@ -38,6 +38,7 @@ html.dark {
   --font-serif: "Lora", serif;
   --font-westgate: "Westgate", "Westgate Fallback", serif;
   --font-finesse: "Finesse", serif;
+  --font-segment7: "Segment7", monospace;
 }
 
 [data-theme="dark"] {
@@ -72,6 +73,7 @@ html.dark {
   --font-serif: var(--font-serif);
   --font-westgate: var(--font-westgate);
   --font-finesse: var(--font-finesse);
+  --font-segment7: var(--font-segment7);
 
   --text-tiny: 0.625rem;
 }

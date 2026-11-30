@@ -17,8 +17,8 @@ const BOX_H = 320;
 const BLISTER_TOP = 76;
 const CARD_PAD = 8;
 
-const CARD_FILL = "fill-blue-50 dark:fill-stone-800";
-const CARD_INK = "text-blue-900 dark:text-black";
+const CARD_FILL = "fill-blue-50";
+const CARD_INK = "text-blue-900";
 
 const SLOT = { cx: BOX_W / 2, cy: 40, w: 48, h: 16, bump: 9 };
 const SLOT_LOCAL = { cx: SLOT.cx - BOX_W / 2, cy: SLOT.cy - BOX_H / 2 };
@@ -464,8 +464,7 @@ export default function HangingToyBox({
 						>
 							{children}
 						</Gravity>
-
-						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_4px_8px_rgba(255,255,255,1)]" />
+						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_4px_8px_rgba(255,255,255,0.8)]" />
 						<div className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
 					</div>
 				</div>

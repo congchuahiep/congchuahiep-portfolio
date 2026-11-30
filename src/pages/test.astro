@@ -1,7 +1,8 @@
 ---
 import Container from "@/components/layout/Container.astro";
-import DottedGrid from "@/components/ui/DottedGrid.astro";
 import Button from "@/components/ui/Button.astro";
+import DottedGrid from "@/components/ui/DottedGrid.astro";
+import Knob from "@/components/ui/Knob.tsx";
 import Layout from "@/layouts/Layout.astro";
 ---
 
@@ -14,6 +15,10 @@ import Layout from "@/layouts/Layout.astro";
       <Button variant="primary">Primary</Button>
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
+    </div>
+
+    <div class="flex justify-center py-16">
+      <Knob client:visible label="Âm lượng" defaultValue={8} max={10} />
     </div>
   </Container>
 </Layout>

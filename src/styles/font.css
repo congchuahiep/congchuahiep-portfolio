@@ -56,6 +56,14 @@
   src: url("/fonts/Finesse.otf") format("opentype");
 }
 
+@font-face {
+  font-family: "Segment7";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/Segment7.otf") format("opentype");
+}
+
 /*
  * Metric-compatible fallback for "Westgate" (generated with Capsize from the
  * real font metrics, unitsPerEm 1000, ascent 750, descent -250, lineGap 0).

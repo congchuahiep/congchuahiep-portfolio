@@ -1,14 +1,14 @@
-import { MatterBody } from "@/components/Gravity";
-import HangingToyBox from "@/components/HangingToyBox";
+import Gravity from "@/components/physics/Gravity";
+import HangingToyBox from "@/components/physics/HangingToyBox";
 import AngryCodeIcon from "./icons/AngryCode";
 
 const ToyBox = () => {
 	return (
 		<div className="relative z-0 size-full">
 			<HangingToyBox>
-				<MatterBody
+				<Gravity.Item
 					matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
-					hitbox={0.7}
+					hitbox={0.9}
 					isDraggable={false}
 					x="30%"
 					y="20%"
@@ -18,14 +18,14 @@ const ToyBox = () => {
 						className="w-14 h-auto rounded-lg md:w-20 undraggable"
 						alt="a lego figure running"
 					/>
-				</MatterBody>
+				</Gravity.Item>
 
-				<MatterBody
+				<Gravity.Item
 					matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
 					hitbox={0.7}
 					isDraggable={false}
 					x="72%"
-					y="8%"
+					y="2%"
 				>
 					<div className="rotate-12">
 						<div className="p-1 text-tiny text-blue-900 bg-red-300 rounded-md">
@@ -38,7 +38,7 @@ const ToyBox = () => {
 						/>
 						<AngryCodeIcon className="w-12 h-auto md:w-16 fill-blue-600" />
 					</div>
-				</MatterBody>
+				</Gravity.Item>
 			</HangingToyBox>
 		</div>
 	);

@@ -3,7 +3,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 export const button = tv({
 	base: [
 		"relative group flex items-center justify-center gap-2 overflow-hidden",
-		"cursor-pointer py-1 px-3 rounded-full border text-sm",
+		"cursor-pointer py-1 px-3 rounded-full border text-xs",
 		"select-none transition-[scale,background-color,filter] duration-150 ease-out",
 		"active:scale-[0.97]",
 		"bg-linear-to-b from-[color-mix(in_oklab,var(--button-bg)70%,white)] to-(--button-bg)",

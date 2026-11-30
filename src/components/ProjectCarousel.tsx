@@ -1,5 +1,5 @@
 import { cn } from "tailwind-variants";
-import Carousel from "./Carousel";
+import Carousel from "./ui/Carousel";
 
 export interface CarouselItem {
 	type: "image" | "video";

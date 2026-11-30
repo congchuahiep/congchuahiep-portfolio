@@ -15,7 +15,7 @@ import {
 	useState,
 } from "react";
 import { cn } from "tailwind-variants";
-import { button } from "./ui/buttonVariants";
+import { button } from "./buttonVariants";
 
 interface CarouselProps {
 	/**

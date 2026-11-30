@@ -189,6 +189,7 @@ const Gravity = ({
 		bodiesMap.current.forEach(({ element, body }) => {
 			const { x, y } = body.position;
 			const rotation = body.angle * (180 / Math.PI);
+			if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
 			element.style.transform = `translate(${
 				x - element.offsetWidth / 2
@@ -518,23 +519,54 @@ const Item = ({
 	const id = useId();
 	const context = useContext(GravityContext);
 
-	useEffect(() => {
-		if (!elementRef.current || !context) return;
-		context.registerElement(id, elementRef.current, {
-			children,
-			matterBodyOptions,
-			bodyType,
-			sampleLength,
-			isDraggable,
-			hitbox,
-			x,
-			y,
-			angle,
-			...props,
-		});
+	const itemProps = {
+		children,
+		matterBodyOptions,
+		bodyType,
+		sampleLength,
+		isDraggable,
+		hitbox,
+		x,
+		y,
+		angle,
+		...props,
+	};
+	const itemPropsRef = useRef(itemProps);
+	itemPropsRef.current = itemProps;
 
-		return () => context.unregisterElement(id);
-	}, [props, children, matterBodyOptions, isDraggable]);
+	useEffect(() => {
+		const element = elementRef.current;
+		if (!element || !context) return;
+
+		// Ảnh chưa load thì phần tử cao 0px, body sẽ có khối lượng 0 và đứng yên.
+		let frame = 0;
+		let attempts = 0;
+		let registered = false;
+
+		const register = () => {
+			const images = Array.from(element.querySelectorAll("img"));
+			const ready =
+				element.offsetWidth > 0 &&
+				element.offsetHeight > 0 &&
+				images.every((image) => image.complete);
+
+			if (!ready) {
+				attempts += 1;
+				if (attempts < 300) frame = requestAnimationFrame(register);
+				return;
+			}
+
+			registered = true;
+			context.registerElement(id, element, itemPropsRef.current);
+		};
+
+		register();
+
+		return () => {
+			cancelAnimationFrame(frame);
+			if (registered) context.unregisterElement(id);
+		};
+	}, [id, context]);
 
 	return (
 		<div

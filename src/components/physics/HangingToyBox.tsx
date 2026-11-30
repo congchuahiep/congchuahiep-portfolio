@@ -37,6 +37,8 @@ const FRICTION = 0.4;
 
 const GRAVITY_PER_UNIT = 0.001 * 16.666 ** 2;
 const MAX_SHAKE = 12;
+const SWING_KICK = 0.02;
+const SWING_LIMIT = 0.06;
 const HAND_SHAKE_GAIN = 1.2;
 const RATTLE_FRAMES = 22;
 const RATTLE_BOOST = 2.2;
@@ -259,6 +261,7 @@ export default function HangingToyBox({
 				World.add(engine.world, grabbable);
 
 				grabbed = true;
+				arena.style.cursor = "grabbing";
 
 				grabbedPointer = event.pointerId;
 				arena.setPointerCapture(event.pointerId);
@@ -280,6 +283,7 @@ export default function HangingToyBox({
 				World.remove(engine.world, grabbable);
 				grabbable = null;
 				grabbed = false;
+				arena.style.cursor = "";
 
 				Body.setAngularVelocity(
 					body,
@@ -367,7 +371,30 @@ export default function HangingToyBox({
 				frame = requestAnimationFrame(loop);
 			}
 
+			let swingDirection = 1;
+			const swingObserver = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting || grabbed || prefersReducedMotion)
+							continue;
+
+						Body.setAngularVelocity(
+							body,
+							clamp(
+								body.angularVelocity + SWING_KICK * swingDirection,
+								-SWING_LIMIT,
+								SWING_LIMIT,
+							),
+						);
+						swingDirection *= -1;
+					}
+				},
+				{ threshold: 0.55 },
+			);
+			swingObserver.observe(arena);
+
 			teardown = () => {
+				swingObserver.disconnect();
 				cancelAnimationFrame(frame);
 				Runner.stop(runner);
 				Events.off(engine, "afterUpdate", keepPegInSlot);
@@ -400,7 +427,10 @@ export default function HangingToyBox({
 
 	return (
 		<div
-			className={cn("relative size-full overflow-hidden", className)}
+			className={cn(
+				"relative size-full cursor-grab overflow-hidden",
+				className,
+			)}
 			ref={arenaRef}
 		>
 			<div
@@ -441,11 +471,22 @@ export default function HangingToyBox({
 
 				<div
 					className={cn(
-						"absolute cursor-grab active:cursor-grabbing",
-						"rounded-xl bg-white/60 ring-1 ring-white/70",
+						"absolute",
+						"group rounded-xl bg-white/60 ring-1 ring-white/70",
 						"shadow-[0_2px_6px_rgba(0,0,0,0.1)]",
 						"dark:bg-white/10 dark:ring-white/25",
 					)}
+					onPointerMove={(event) => {
+						const rect = event.currentTarget.getBoundingClientRect();
+						event.currentTarget.style.setProperty(
+							"--gloss-x",
+							`${((event.clientX - rect.left) / rect.width) * 100}%`,
+						);
+						event.currentTarget.style.setProperty(
+							"--gloss-y",
+							`${((event.clientY - rect.top) / rect.height) * 100}%`,
+						);
+					}}
 					style={{
 						top: BLISTER_TOP,
 						left: CARD_PAD,
@@ -453,7 +494,7 @@ export default function HangingToyBox({
 						bottom: CARD_PAD,
 					}}
 				>
-					<div className="absolute inset-2 overflow-hidden rounded-md bg-background shadow-[0_2px_6px_rgba(0,0,0,0.2)]">
+					<div className="absolute inset-2 overflow-hidden rounded-md bg-blue-50 shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
 						<Gravity
 							ref={gravityRef}
 							gravity={{ x: 0, y: TOY_GRAVITY }}
@@ -464,9 +505,11 @@ export default function HangingToyBox({
 						>
 							{children}
 						</Gravity>
-						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_4px_8px_rgba(255,255,255,0.8)]" />
+						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_8px_12px_rgba(255,255,255,0.7)]" />
 						<div className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
 					</div>
+
+					<div className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(at_var(--gloss-x,50%)_var(--gloss-y,50%),rgba(255,255,255,0.55)_0%,rgba(255,255,255,0.12)_25%,transparent_55%)] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 				</div>
 			</div>
 

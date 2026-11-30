@@ -10,95 +10,95 @@
 @import "./undraggable.css";
 @import "./modal-lift.css";
 
-@custom-variant dark (&: where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 html {
-  overflow-y: scroll;
-  color-scheme: light;
+	overflow-y: scroll;
+	color-scheme: light;
 }
 
 html.dark {
-  color-scheme: dark;
+	color-scheme: dark;
 }
 
 :root {
-  --background: oklch(99% 0.008 84.277);
-  --foreground: oklch(26.8% 0.007 34.298);
+	--background: oklch(99% 0.008 84.277);
+	--foreground: oklch(26.8% 0.007 34.298);
 
-  --primary: oklch(54.6% 0.245 262.881);
-  --primary-foreground: oklch(0.985 0 0);
+	--primary: oklch(54.6% 0.245 262.881);
+	--primary-foreground: oklch(0.985 0 0);
 
-  --muted: oklch(87% 0 0);
-  --muted-foreground: oklch(43.9% 0 0);
+	--muted: oklch(87% 0 0);
+	--muted-foreground: oklch(43.9% 0 0);
 
-  --border-color: oklch(92.2% 0 0);
+	--border-color: oklch(92.2% 0 0);
 
-  /* FONT */
-  --font-sans: "Be Vietnam Pro", sans-serif;
-  --font-serif: "Lora", serif;
-  --font-westgate: "Westgate", "Westgate Fallback", serif;
-  --font-finesse: "Finesse", serif;
-  --font-segment7: "Segment7", monospace;
+	/* FONT */
+	--font-sans: "Be Vietnam Pro", sans-serif;
+	--font-serif: "Lora", serif;
+	--font-westgate: "Westgate", "Westgate Fallback", serif;
+	--font-finesse: "Finesse", serif;
+	--font-segment7: "Segment7", monospace;
 }
 
 [data-theme="dark"] {
-  --background: oklch(0.216 0.006 56.043);
-  --foreground: oklch(98.5% 0.001 106.423);
+	--background: oklch(0.216 0.006 56.043);
+	--foreground: oklch(98.5% 0.001 106.423);
 
-  --primary: oklch(64.6% 0.245 262.881);
-  --primary-foreground: oklch(0.985 0 0);
+	--primary: oklch(64.6% 0.245 262.881);
+	--primary-foreground: oklch(0.985 0 0);
 
-  --muted: oklch(43.9% 0 0);
-  --muted-foreground: oklch(97% 0 0);
+	--muted: oklch(43.9% 0 0);
+	--muted-foreground: oklch(97% 0 0);
 
-  --border-color: oklch(28.8% 0.007 34.298);
+	--border-color: oklch(28.8% 0.007 34.298);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
 
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
 
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
 
-  --border-color: var(--border-color);
-  --outline-color: var(--border-color);
+	--border-color: var(--border-color);
+	--outline-color: var(--border-color);
 
-  /* FONTS */
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-westgate: var(--font-westgate);
-  --font-finesse: var(--font-finesse);
-  --font-segment7: var(--font-segment7);
+	/* FONTS */
+	--font-sans: var(--font-sans);
+	--font-mono: var(--font-mono);
+	--font-serif: var(--font-serif);
+	--font-westgate: var(--font-westgate);
+	--font-finesse: var(--font-finesse);
+	--font-segment7: var(--font-segment7);
 
-  --text-tiny: 0.625rem;
+	--text-tiny: 0.625rem;
 }
 
 @layer base {
-  * {
-    border: var(--border-color);
-    outline: var(--outline-color);
-  }
+	* {
+		border: var(--border-color);
+		outline: var(--outline-color);
+	}
 
-  body {
-    @apply bg-background text-foreground;
-    @apply font-sans font-light antialiased;
-  }
+	body {
+		@apply bg-background text-foreground;
+		@apply font-sans font-light antialiased;
+	}
 
-  h1 {
-    @apply mt-12 text-8xl text-primary font-westgate;
-  }
+	h1 {
+		@apply mt-12 text-8xl text-primary font-westgate;
+	}
 
-  h2 {
-    @apply mt-8 text-7xl text-primary font-westgate;
-  }
+	h2 {
+		@apply mt-8 text-7xl text-primary font-westgate;
+	}
 
-  h3 {
-    @apply mt-6 text-6xl text-primary font-westgate;
-  }
+	h3 {
+		@apply mt-6 text-6xl text-primary font-westgate;
+	}
 }

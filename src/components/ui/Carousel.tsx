@@ -21,20 +21,20 @@ interface CarouselProps {
 	/**
 	 * Each direct child is rendered as a slide.
 	 * */
-  children?: ReactNode;
+	children?: ReactNode;
 
-  options?: EmblaOptionsType;
+	options?: EmblaOptionsType;
 
 	/**
 	 * Embla plugins. Defaults to wheel gestures
 	 * (Shift + wheel scrolls the carousel).
 	 */
-  plugins?: EmblaPluginType[];
+	plugins?: EmblaPluginType[];
 
 	/**
 	 * Applied to the scroll viewport (e.g. layout/gutter classes).
 	 * */
-  className?: string;
+	className?: string;
 
 	/**
 	 * Applied to every slide wrapper.
@@ -72,7 +72,7 @@ export default function Carousel({
 
 			<div
 				className={cn(
-          "absolute right-4 bottom-2",
+					"absolute right-4 bottom-2",
 					"lg:top-1/2 lg:-translate-y-1/2",
 					"flex justify-end items-center gap-2 mt-2",
 					"group-hover/carousel:opacity-100 lg:opacity-0",

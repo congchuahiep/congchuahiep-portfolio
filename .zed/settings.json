@@ -1,7 +1,7 @@
 {
-   "context_servers": {
-     "Astro docs": {
-       "url": "https://mcp.docs.astro.build/mcp"
-     }
-   }
+	"context_servers": {
+		"Astro docs": {
+			"url": "https://mcp.docs.astro.build/mcp"
+		}
+	}
 }

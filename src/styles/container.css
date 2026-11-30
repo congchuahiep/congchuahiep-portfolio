@@ -1,27 +1,28 @@
 .container > * {
-  grid-column: content;
+	grid-column: content;
 }
 
 .container > .wide-bleed {
-  grid-column: wide;
+	grid-column: wide;
 }
 
 .container > .full-bleed {
-  grid-column: full;
+	grid-column: full;
 }
 
 .content-gutter {
-  padding-inline: calc(
-    var(--gutter-col, 200px) +
-      max(
-        0px,
-        (100% - var(--content-col, 42rem) - 2 * var(--gutter-col, 200px)) / 2
-      )
-  );
+	padding-inline: calc(
+		var(--gutter-col, 200px) +
+		max(
+			0px,
+			(100% - var(--content-col, 42rem) - 2 * var(--gutter-col, 200px)) /
+			2
+		)
+	);
 }
 
 @media screen and (max-width: calc(42rem + 280px)) {
-  .content-gutter {
-    padding-inline: var(--edge, 18px);
-  }
+	.content-gutter {
+		padding-inline: var(--edge, 18px);
+	}
 }

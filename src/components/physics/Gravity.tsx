@@ -38,6 +38,7 @@ type GravityProps = {
 	isDraggable?: boolean;
 	addTopWall?: boolean;
 	autoStart?: boolean;
+	onImpact?: (impact: { speed: number }) => void;
 	className?: string;
 };
 
@@ -84,6 +85,7 @@ const Gravity = ({
 	resetOnResize = true,
 	addTopWall = true,
 	autoStart = true,
+	onImpact,
 	className,
 	...props
 }: GravityProps) => {
@@ -98,6 +100,9 @@ const Gravity = ({
 	const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
 
 	const isRunning = useRef(false);
+	const impactHandler = useRef<
+		((event: Matter.IEventCollision<Matter.Engine>) => void) | null
+	>(null);
 
 	// Register Matter.js body in the physics world
 	const registerElement = useCallback(
@@ -322,6 +327,23 @@ const Gravity = ({
 
 		World.add(engine.current.world, [mouseConstraint.current, ...walls]);
 
+		if (onImpact) {
+			impactHandler.current = (event) => {
+				for (const pair of event.pairs) {
+					const { bodyA, bodyB } = pair;
+					if (bodyA.isStatic && bodyB.isStatic) continue;
+
+					onImpact({
+						speed: Math.hypot(
+							bodyA.velocity.x - bodyB.velocity.x,
+							bodyA.velocity.y - bodyB.velocity.y,
+						),
+					});
+				}
+			};
+			Events.on(engine.current, "collisionStart", impactHandler.current);
+		}
+
 		render.current.mouse = mouse;
 
 		runner.current = Runner.create();
@@ -333,12 +355,17 @@ const Gravity = ({
 			runner.current.enabled = true;
 			startEngine();
 		}
-	}, [updateElements, debug, autoStart]);
+	}, [updateElements, debug, autoStart, onImpact]);
 
 	// Clear the Matter.js world
 	const clearRenderer = useCallback(() => {
 		if (frameId.current) {
 			cancelAnimationFrame(frameId.current);
+		}
+
+		if (impactHandler.current) {
+			Events.off(engine.current, "collisionStart", impactHandler.current);
+			impactHandler.current = null;
 		}
 
 		if (mouseConstraint.current) {

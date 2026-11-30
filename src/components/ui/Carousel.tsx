@@ -143,7 +143,7 @@ const PrevButton = (props: ComponentPropsWithRef<"button">) => {
 					disabled && "scale-80 pointer-events-auto",
 				],
 			})}
-			data-cuelume-tap
+			data-cuelume-select
 			disabled={disabled}
 			type="button"
 			{...restProps}
@@ -168,7 +168,7 @@ const NextButton = (props: ComponentPropsWithRef<"button">) => {
 					disabled && "scale-80 pointer-events-auto",
 				],
 			})}
-			data-cuelume-tap
+			data-cuelume-select
 			disabled={disabled}
 			type="button"
 			{...restProps}

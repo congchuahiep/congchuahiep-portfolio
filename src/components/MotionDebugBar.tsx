@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cn, tv } from "tailwind-variants";
 import {
 	getPaused,
@@ -39,8 +40,16 @@ const pauseButton = tv({
 export default function MotionDebugBar() {
 	const speed = useSyncExternalStore(subscribe, getSpeed, getSpeed);
 	const paused = useSyncExternalStore(subscribe, getPaused, getPaused);
+	const [mounted, setMounted] = useState(false);
 
-	return (
+	// Portal ra body để không bị neo vào `main` khi main được transform bởi
+	// hiệu ứng lift của Modal (fixed bên trong transformed ancestor sẽ đổi
+	// containing block).
+	useEffect(() => setMounted(true), []);
+
+	if (!mounted) return null;
+
+	return createPortal(
 		<div
 			className={cn(
 				"fixed bottom-4 left-4 z-100 flex items-center gap-1 rounded-full",
@@ -66,6 +75,7 @@ export default function MotionDebugBar() {
 			>
 				{paused ? "Resume" : "Freeze"}
 			</button>
-		</div>
+		</div>,
+		document.body,
 	);
 }

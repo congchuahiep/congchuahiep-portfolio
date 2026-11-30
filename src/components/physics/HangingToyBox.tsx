@@ -7,9 +7,10 @@ import {
 	Runner,
 	World,
 } from "matter-js";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useCallback, useEffect, useRef } from "react";
 import { cn } from "tailwind-variants";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { playImpactSound, preloadImpactSounds } from "@/utils/impactSound";
 import Gravity, { type GravityRef } from "./Gravity";
 
 const BOX_W = 240;
@@ -39,6 +40,8 @@ const GRAVITY_PER_UNIT = 0.001 * 16.666 ** 2;
 const MAX_SHAKE = 12;
 const SWING_KICK = 0.02;
 const SWING_LIMIT = 0.06;
+const IMPACT_THROTTLE_MS = 70;
+const MIN_IMPACT_SPEED = 0.8;
 const HAND_SHAKE_GAIN = 1.2;
 const RATTLE_FRAMES = 22;
 const RATTLE_BOOST = 2.2;
@@ -99,16 +102,33 @@ const clampToHole = (x: number, y: number) => {
 interface HangingToyBoxProps {
 	children?: ReactNode;
 	className?: string;
+	sound?: boolean;
 }
 
 export default function HangingToyBox({
 	children,
 	className,
+	sound = true,
 }: HangingToyBoxProps) {
 	const arenaRef = useRef<HTMLDivElement>(null);
 	const boxRef = useRef<HTMLDivElement>(null);
 	const gravityRef = useRef<GravityRef>(null);
 	const prefersReducedMotion = usePrefersReducedMotion();
+	const lastImpactAt = useRef(0);
+
+	const playImpact = useCallback(
+		({ speed }: { speed: number }) => {
+			if (!sound || speed < MIN_IMPACT_SPEED) return;
+			if (document.visibilityState !== "visible") return;
+
+			const now = performance.now();
+			if (now - lastImpactAt.current < IMPACT_THROTTLE_MS) return;
+			lastImpactAt.current = now;
+
+			playImpactSound(speed);
+		},
+		[sound],
+	);
 
 	useEffect(() => {
 		const arena = arenaRef.current;
@@ -375,8 +395,11 @@ export default function HangingToyBox({
 			const swingObserver = new IntersectionObserver(
 				(entries) => {
 					for (const entry of entries) {
-						if (!entry.isIntersecting || grabbed || prefersReducedMotion)
-							continue;
+						if (!entry.isIntersecting) continue;
+
+						preloadImpactSounds();
+
+						if (grabbed || prefersReducedMotion) continue;
 
 						Body.setAngularVelocity(
 							body,
@@ -497,6 +520,7 @@ export default function HangingToyBox({
 					<div className="absolute inset-2 overflow-hidden rounded-md bg-blue-50 shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
 						<Gravity
 							ref={gravityRef}
+							onImpact={playImpact}
 							gravity={{ x: 0, y: TOY_GRAVITY }}
 							grabCursor={false}
 							isDraggable={false}

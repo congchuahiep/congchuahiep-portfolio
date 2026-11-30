@@ -1,0 +1,21 @@
+[data-modal-lift] {
+  transform-origin: var(--modal-lift-origin-x, 50%)
+    var(--modal-lift-origin-y, 50%);
+  transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-modal-lift][data-modal-lift-active] {
+  transform: translateY(var(--modal-lift-offset-y, 12px))
+    scale(var(--modal-lift-scale, 0.94));
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-modal-lift] {
+    transition: none;
+  }
+
+  [data-modal-lift][data-modal-lift-active] {
+    transform: none;
+  }
+}

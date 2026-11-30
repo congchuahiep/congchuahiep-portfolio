@@ -126,6 +126,7 @@ export default function ContactButton({ className }: { className?: string }) {
 
 			<Modal
 				isOpen={isOpen}
+				isLift
 				onClose={handleClose}
 				onExited={handleExited}
 				origin={origin}

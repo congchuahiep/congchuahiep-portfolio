@@ -18,6 +18,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { tv } from "tailwind-variants";
+import { unliftRect, useModalLift } from "@/hooks/useModalLift";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { track } from "@/utils/animationSpeed";
 
@@ -386,6 +387,7 @@ export default function Modal({
 	closeOrigin = null,
 	panelClassName,
 	onExited,
+	isLift = false,
 	children,
 }: {
 	isOpen: boolean;
@@ -397,9 +399,20 @@ export default function Modal({
 	panelClassName?: string;
 	/** Gọi khi animation đóng đã chạy xong (lớp đã đáp về Dock). */
 	onExited?: () => void;
+	/** Thu nhỏ toàn bộ vùng `[data-modal-lift]` khi modal mở để tạo chiều sâu. */
+	isLift?: boolean;
 	children?: ReactNode;
 }) {
 	const [mounted, setMounted] = useState(isOpen);
+
+	useModalLift(isLift && origin !== null, isOpen);
+
+	// `closeOrigin` được đo khi trang đang lift nên đã bị scale. Nghịch đảo về
+	// hệ toạ độ layout trước khi dùng làm đích FLIP, nếu không panel sẽ đáp lệch.
+	const resolvedCloseOrigin = useMemo(
+		() => (isLift && closeOrigin ? unliftRect(closeOrigin) : closeOrigin),
+		[isLift, closeOrigin],
+	);
 
 	// Khoá scroll khi modal đang mở VÀ suốt animation đóng (mounted = false khi xong).
 	useScrollLock(mounted);
@@ -418,7 +431,7 @@ export default function Modal({
 	return createPortal(
 		<ModalBody
 			origin={origin}
-			closeOrigin={closeOrigin}
+			closeOrigin={resolvedCloseOrigin}
 			panelClassName={panelClassName}
 			closing={!isOpen}
 			onClose={onClose}

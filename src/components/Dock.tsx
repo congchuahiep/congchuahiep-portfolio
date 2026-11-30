@@ -115,7 +115,7 @@ function DockApp({
     <motion.div
       ref={setRef}
       style={{ width }}
-      data-cuelume-open="count"
+      data-cuelume-open="open"
       onClick={() => {
         const el = ref.current;
         if (el) onOpen(app, el.getBoundingClientRect());
@@ -214,6 +214,7 @@ export default function Dock({ className }: { className?: string }) {
       </motion.div>
       <Modal
         isOpen={isOpen}
+        isLift
         onClose={handleClose}
         onExited={handleExited}
         origin={origin}

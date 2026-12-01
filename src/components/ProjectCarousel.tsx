@@ -12,7 +12,7 @@ interface Props {
 	items?: CarouselItem[];
 }
 
-const SLIDE_HEIGHT = "h-80 lg:h-110";
+const SLIDE_HEIGHT = "h-70 lg:h-110";
 const MEDIA_CLASS = "h-full w-auto max-w-none object-cover select-none";
 
 const placeholders = Array.from({ length: 6 }, (_, index) => index + 1);

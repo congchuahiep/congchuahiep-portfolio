@@ -9,22 +9,22 @@ const { class: className, ...props } = Astro.props;
 ---
 
 <div
-  {...props}
-  class={cn(
-    "border-transparent relative rounded-lg",
-    "bg-amber-50 dark:bg-stone-800",
-    "shadow-[inset_0_0_4px_2px_rgba(0,0,0,0.1)]",
-    className,
-  )}
+	{...props}
+	class={cn(
+		"border-transparent relative rounded-lg",
+		"bg-amber-50 dark:bg-stone-800",
+		"shadow-[inset_0_0_4px_2px_rgba(0,0,0,0.1)]",
+		"dark:shadow-[inset_0_0_4px_2px_rgba(0,0,0,0.3)]",
+		className,
+	)}
 >
-  <span
-    class={cn(
-      "absolute -inset-1 z-10 pointer-events-none bg-transparent",
-      "border-5 border-white dark:border-neutral-900 rounded-xl outline",
-    )}
-  >
-  </span>
-  <DottedGrid class="absolute z-0" />
+	<span
+		class={cn(
+			"absolute -inset-1 z-10 pointer-events-none bg-transparent",
+			"border-5 border-white dark:border-neutral-900 rounded-xl outline",
+		)}
+	> </span>
+	<DottedGrid class="absolute z-0" />
 
-  <slot />
+	<slot />
 </div>

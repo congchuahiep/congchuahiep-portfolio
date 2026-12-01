@@ -53,6 +53,7 @@ export default function VolumeKnob() {
 
 		play("type", {
 			direction: value > previous.current ? "forward" : "back",
+			volume: 0.3 + (value / MAX_VOLUME) * 0.7,
 			emphasis: "subtle",
 		});
 		previous.current = value;

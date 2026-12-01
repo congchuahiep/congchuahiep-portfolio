@@ -4,6 +4,7 @@ import Header from "@/components/Header.astro";
 import SyncedTheme from "@/scripts/SyncedTheme.astro";
 import ScrollParallax from "@/scripts/ScrollParallax.astro";
 import Cuelume from "@/scripts/Cuelume.astro";
+import CommandPalette from "@/components/ui/CommandPalette";
 
 interface Props {
 	title?: string;
@@ -28,7 +29,7 @@ const { title = "congchuahiep's Portfolio" } = Astro.props;
 		<meta name="generator" content={Astro.generator}>
 		<title>{title}</title>
 	</head>
-	<body class="min-h-dvh">
+	<body class="min-h-dvh max-w-lvw overflow-hidden">
 		<Header />
 		<main class="pt-20" data-modal-lift>
 			<slot />
@@ -38,4 +39,5 @@ const { title = "congchuahiep's Portfolio" } = Astro.props;
 	<SyncedTheme />
 	<ScrollParallax />
 	<Cuelume />
+	<CommandPalette client:idle />
 </html>

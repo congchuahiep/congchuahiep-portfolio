@@ -1,18 +1,20 @@
 ---
-
 ---
 
 <script>
-  (() => {
-    const theme = localStorage.getItem("theme");
-    if (theme) {
-      document.documentElement.dataset.theme = theme;
-    } else {
-      // Nếu chưa có, fallback theo hệ điều hành
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
-    }
-  })();
+(() => {
+	const theme = localStorage.getItem("theme");
+	// if (theme) {
+	//   document.documentElement.dataset.theme = theme;
+	// } else {
+	//   // Nếu chưa có, fallback theo hệ điều hành
+	//   const prefersDark = window.matchMedia(
+	//     "(prefers-color-scheme: dark)",
+	//   ).matches;
+	//   document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+	// }
+
+	// TODO: Tạm thời mặc định để sáng
+	document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+})();
 </script>

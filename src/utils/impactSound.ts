@@ -30,27 +30,59 @@ const TIERS = [
 	},
 ];
 
-const VOICES_PER_SOUND = 3;
 const LEVEL = 0.7;
 const STORAGE_KEY = "volume";
 const MAX_VOLUME = 10;
 
-const pool = new Map<string, HTMLAudioElement[]>();
+const buffers = new Map<string, AudioBuffer>();
 const lastPlayed = new Map<number, number>();
 
-const voicesFor = (src: string) => {
-	const existing = pool.get(src);
-	if (existing) return existing;
+const UNLOCK_EVENTS = [
+	"pointerdown",
+	"pointerup",
+	"click",
+	"keydown",
+	"touchend",
+	"wheel",
+] as const;
 
-	const voices = Array.from({ length: VOICES_PER_SOUND }, () => {
-		const audio = new Audio(src);
-		audio.preload = "auto";
+let context: AudioContext | null = null;
+let loading: Promise<void> | null = null;
+let unlockBound = false;
 
-		return audio;
-	});
-	pool.set(src, voices);
+const getContext = () => {
+	if (context) return context;
 
-	return voices;
+	context = new AudioContext();
+
+	return context;
+};
+
+/**
+ * AudioContext sinh ra khi chưa có cử chỉ thì ở trạng thái "suspended". Ta mở lại ở
+ * mọi loại cử chỉ có thể cấp quyền autoplay (click, chạm, phím, lăn chuột) vì
+ * trình duyệt chỉ cấp quyền ở một số sự kiện nhất định, và chỉ ở lần thử nào thành
+ * công thì mới thôi.
+ */
+const bindUnlock = () => {
+	if (unlockBound || typeof window === "undefined") return;
+	unlockBound = true;
+
+	const onGesture = () => {
+		if (!context) return;
+
+		if (context.state === "running") {
+			for (const event of UNLOCK_EVENTS)
+				window.removeEventListener(event, onGesture);
+
+			return;
+		}
+
+		void context.resume();
+	};
+
+	for (const event of UNLOCK_EVENTS)
+		window.addEventListener(event, onGesture, { passive: true });
 };
 
 const masterVolume = () => {
@@ -61,16 +93,37 @@ const masterVolume = () => {
 	return Math.min(1, Math.max(0, value / MAX_VOLUME));
 };
 
+/** Tải và giải mã sẵn toàn bộ file; gọi lại nhiều lần cũng chỉ chạy một lần. */
 export function preloadImpactSounds() {
-	if (typeof Audio === "undefined" || pool.size > 0) return;
+	if (typeof AudioContext === "undefined") return Promise.resolve();
+	if (loading) return loading;
 
-	for (const tier of TIERS) {
-		for (const src of tier.files) voicesFor(src);
+	let audio: AudioContext;
+	try {
+		audio = getContext();
+	} catch {
+		return Promise.resolve();
 	}
+
+	bindUnlock();
+
+	loading = Promise.all(
+		TIERS.flatMap((tier) => tier.files).map(async (src) => {
+			if (buffers.has(src)) return;
+
+			const response = await fetch(src, { cache: "force-cache" });
+			const data = await response.arrayBuffer();
+			buffers.set(src, await audio.decodeAudioData(data));
+		}),
+	)
+		.then(() => undefined)
+		.catch(() => undefined);
+
+	return loading;
 }
 
 export function playImpactSound(speed: number) {
-	if (typeof Audio === "undefined") return;
+	if (!context || context.state === "suspended" || buffers.size === 0) return;
 
 	const master = masterVolume();
 	if (master === 0) return;
@@ -86,13 +139,20 @@ export function playImpactSound(speed: number) {
 		index = (index + 1) % tier.files.length;
 	lastPlayed.set(tierIndex, index);
 
-	const voices = voicesFor(tier.files[index]);
-	const voice =
-		voices.find((audio) => audio.paused || audio.ended) ?? voices[0];
+	const buffer = buffers.get(tier.files[index]);
+	if (!buffer) return;
 
-	voice.volume =
+	const source = context.createBufferSource();
+	const gain = context.createGain();
+
+	source.buffer = buffer;
+	source.playbackRate.value = Math.min(
+		1.15,
+		Math.max(0.9, 0.95 + speed * 0.03),
+	);
+	gain.gain.value =
 		Math.min(0.9, (0.15 + speed * 0.12) * tier.gain) * master * LEVEL;
-	voice.playbackRate = Math.min(1.15, Math.max(0.9, 0.95 + speed * 0.03));
-	voice.currentTime = 0;
-	void voice.play().catch(() => {});
+
+	source.connect(gain).connect(context.destination);
+	source.start();
 }

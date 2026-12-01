@@ -26,6 +26,7 @@ interface KnobProps {
 	min?: number;
 	max?: number;
 	step?: number;
+	/** Kích thước tối đa (px); knob tự thu nhỏ theo bề rộng container. */
 	size?: number;
 	label?: string;
 	formatValue?: (value: number) => string;
@@ -81,7 +82,10 @@ export default function Knob({
 
 		const x = event.clientX - rect.left - rect.width / 2;
 		const y = event.clientY - rect.top - rect.height / 2;
-		if (Math.hypot(x, y) < DEAD_ZONE) return;
+
+		// Dead zone giữ tỉ lệ với kích thước đang hiển thị, không cố định 18px.
+		const deadZone = DEAD_ZONE * (rect.width / size);
+		if (Math.hypot(x, y) < deadZone) return;
 
 		const knobAngle = toKnobAngle(pointerAngle(x, y));
 		if (knobAngle === null) return;
@@ -149,7 +153,10 @@ export default function Knob({
 	const bandCount = steps * BAND_SUBDIVISION + 1;
 
 	return (
-		<div className={cn(className)}>
+		<div
+			className={cn("w-full min-w-0", className)}
+			style={{ maxWidth: size, containerType: "inline-size" }}
+		>
 			<div
 				ref={knobRef}
 				role="slider"
@@ -169,7 +176,7 @@ export default function Knob({
 					"outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary",
 					"cursor-grab active:cursor-grabbing",
 				)}
-				style={{ width: size, height: size }}
+				style={{ width: "100%", aspectRatio: "1" }}
 			>
 				<div
 					className={cn(
@@ -184,7 +191,7 @@ export default function Knob({
 							"shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_8px_20px_-8px_rgba(0,0,0,0.35)]",
 							"dark:bg-[radial-gradient(circle_at_35%_28%,oklch(38%_0.01_250),oklch(28%_0.01_250))]",
 						)}
-						style={{ inset: FACE_INSET * size }}
+						style={{ inset: `${FACE_INSET * 100}%` }}
 					/>
 
 					<svg
@@ -221,8 +228,12 @@ export default function Knob({
 						style={{ transform: `rotate(${rotation}deg)` }}
 					>
 						<span
-							className="absolute left-1/2 block h-3 w-1.5 -translate-x-1/2 rounded-sm bg-rose-400 shadow-[0_1px_2px_rgba(0,0,0,0.2)]"
-							style={{ top: size * 0.26 }}
+							className="absolute left-1/2 block -translate-x-1/2 rounded-sm bg-rose-400 shadow-[0_1px_2px_rgba(0,0,0,0.2)]"
+							style={{
+								top: "26%",
+								width: `${(6 / size) * 100}%`,
+								height: `${(12 / size) * 100}%`,
+							}}
 						/>
 					</div>
 				</div>
@@ -256,8 +267,18 @@ export default function Knob({
 			</div>
 
 			<div
-				className="mx-auto -mt-4 grid justify-center w-16 rounded-lg bg-emerald-100 dark:bg-emerald-950 px-3 pt-1 font-segment7 text-muted-foreground text-xl tabular-nums saturate-30 inset-shadow-[0_1px_5px_rgba(0,0,0,0.2)] mb-8 border"
-				style={{ gridTemplateColumns: `repeat(${slotCount}, 11px)` }}
+				className="mx-auto grid justify-center border bg-emerald-100 font-segment7 text-muted-foreground tabular-nums saturate-30 inset-shadow-[0_1px_5px_rgba(0,0,0,0.2)] dark:bg-emerald-950"
+				style={{
+					width: `${(64 / size) * 100}cqw`,
+					marginTop: `${(-16 / size) * 100}cqw`,
+					marginBottom: `${(32 / size) * 100}cqw`,
+					paddingInline: `${(12 / size) * 100}cqw`,
+					paddingTop: `${(4 / size) * 100}cqw`,
+					borderRadius: `${(8 / size) * 100}cqw`,
+					fontSize: `${(20 / size) * 100}cqw`,
+					lineHeight: 1.4,
+					gridTemplateColumns: `repeat(${slotCount}, ${(11 / size) * 100}cqw)`,
+				}}
 			>
 				{lcdSlots.map((char, index) => (
 					<span key={index} className="grid place-items-center">

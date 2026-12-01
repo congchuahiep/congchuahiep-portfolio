@@ -91,11 +91,11 @@ html.dark {
 	}
 
 	h1 {
-		@apply mt-12 text-8xl text-primary font-westgate;
+		@apply mt-12 text-9xl text-primary font-westgate text-shadow-lg mb-4;
 	}
 
 	h2 {
-		@apply mt-8 text-7xl text-primary font-westgate;
+		@apply mt-8 text-8xl text-primary font-westgate text-shadow-md;
 	}
 
 	h3 {

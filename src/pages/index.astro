@@ -7,7 +7,7 @@ import ProjectCarousel, {
 	type CarouselItem,
 } from "@/components/ProjectCarousel";
 import SpotlightCard from "@/components/SpotlightCard.tsx";
-import ToyBox from "@/components/ToyBox.tsx";
+import ToyBox from "@/components/ToyBox";
 import Button from "@/components/ui/Button.astro";
 import { button } from "@/components/ui/buttonVariants";
 import DottedGrid from "@/components/ui/DottedGrid.astro";
@@ -15,15 +15,25 @@ import Frame from "@/components/ui/Frame.astro";
 import VolumeKnob from "@/components/VolumeKnob";
 import Layout from "../layouts/Layout.astro";
 
-const giayItems: CarouselItem[] = [
-	{ type: "image", src: "/images/giay-1.avif" },
-	{ type: "image", src: "/images/macos-tahoe.jpeg" },
-	{ type: "image", src: "/images/giay-1.avif" },
+const thoiKhoaBieuItems: CarouselItem[] = [
+	{ type: "image", src: "/images/thoikhoabieu-3.avif" },
+	{ type: "video", src: "/videos/thoikhoabieu-1.webm" },
+	{ type: "image", src: "/images/thoikhoabieu-1.avif" },
+	{ type: "image", src: "/images/thoikhoabieu-2.avif" },
 ];
 
 const winGlideItems: CarouselItem[] = [
 	{ type: "video", src: "/videos/win-glide-1.webm" },
+	{ type: "video", src: "/videos/win-glide-2.webm" },
+	{ type: "video", src: "/videos/win-glide-3.webm" },
 	{ type: "image", src: "/images/win-glide-1.avif" },
+];
+
+const giayItems: CarouselItem[] = [
+	{ type: "image", src: "/images/giay-1.avif" },
+	{ type: "video", src: "/videos/giay-3.webm" },
+	{ type: "video", src: "/videos/giay-1.webm" },
+	{ type: "video", src: "/videos/giay-2.webm" },
 ];
 ---
 
@@ -31,10 +41,9 @@ const winGlideItems: CarouselItem[] = [
 	<Container class="space-y-2 -mt-20">
 		<DottedGrid class="absolute h-[60vh]" />
 
-		<div class="h-screen flex flex-col items-center justify-center gap-4">
-			<h1 data-parallax-words="1.3 1">
-				Xin chào!
-				<span class="font-sans text-3xl font-medium">Mình là Hiệp</span>
+		<div class="h-screen flex flex-col items-start justify-center">
+			<h1 data-parallax-words="1.3 1" data-parallax-zone-top="0.6">
+				Mình là Hiệp!
 			</h1>
 
 			<p>
@@ -78,10 +87,55 @@ const winGlideItems: CarouselItem[] = [
 					buộc khác nhau, hệ thống đủ khả năng tạo ra một thời khoá biểu hoàn
 					chỉnh chỉ trong vài phút.
 				</p>
+
+				<p>
+					<i>
+						Dự án vẫn đang trong giai đoạn thử nghiệm với một nhóm khách hàng sử
+						dụng.
+					</i>
+				</p>
 			</div>
 
 			<div data-parallax-words="1.3 1" class="col-[full-start/full-end]">
-				<ProjectCarousel client:visible className="content-gutter" />
+				<ProjectCarousel
+					client:visible
+					className="content-gutter"
+					items={thoiKhoaBieuItems}
+				/>
+			</div>
+		</Section>
+
+		<Section>
+			<div class="col-[content] flex flex-col gap-4 mb-2">
+				<h3
+					data-parallax-words="1.3"
+					data-parallax-clip="0.25em"
+					data-parallax-zone-top="0.1"
+					data-parallax-zone-bottom="0.3"
+					class="text-red-700"
+				>
+					WinGlide
+				</h3>
+
+				<p class="text-pretty">
+					Mục đích của WinGlide là để cải thiện các tính năng điều hướng
+					<i>- navigate</i> App và Virtual Desktop, do Windows 11 triển khai mấy
+					cái này rất là nghèo nàn. Như hiển thị Desktop Indicator, chuyển cửa
+					sổ ứng dụng bằng phím tắt dựa trên thứ tự app của taskbar, chuyển
+					Virtual Desktop bằng phím tắt,...
+				</p>
+
+				<p>
+					<i>Tự hào vì viết bằng Rust. UI 100% code bằng windows-rs.</i>
+				</p>
+			</div>
+
+			<div class="col-[full-start/full-end]">
+				<ProjectCarousel
+					client:visible
+					className="content-gutter"
+					items={winGlideItems}
+				/>
 			</div>
 		</Section>
 
@@ -105,6 +159,8 @@ const winGlideItems: CarouselItem[] = [
 					<i>(mọi dữ liệu được ưu tiên lưu trữ dưới máy tính)</i>{" "}
 					nhưng vẫn hỗ trợ khả năng cộng tác tận răng.
 				</p>
+
+				<p><i>Ngưng phát triển vì lười.</i></p>
 			</div>
 
 			<div class="col-[full-start/full-end]">
@@ -116,43 +172,14 @@ const winGlideItems: CarouselItem[] = [
 			</div>
 		</Section>
 
-		<Section>
-			<div class="col-[content] flex flex-col gap-4 mb-2">
-				<h3
-					data-parallax-words="1.3"
-					data-parallax-clip="0.25em"
-					data-parallax-zone-top="0.1"
-					data-parallax-zone-bottom="0.3"
-					class="text-red-700"
-				>
-					WinGlide
-				</h3>
-
-				<p class="text-pretty">
-					Các tính năng navigate của Windows 11 nghèo nàn. WinGlide là công cụ
-					tiện ích Windows 11, cho phép người dùng điều hướng ứng dụng và
-					virtual desktop bằng bàn phím thay vì phụ thuộc vào chuột. Hiển thị
-					Virtual Desktop Indicator để người dùng luôn nhận biết được workspace
-					hiện tại. Được phát triển bằng Rust với định hướng hiệu năng cao và
-					tiêu thụ tài nguyên tối thiểu.
-				</p>
-			</div>
-
-			<div class="col-[full-start/full-end]">
-				<ProjectCarousel
-					client:visible
-					className="content-gutter"
-					items={winGlideItems}
-				/>
-			</div>
-		</Section>
-
 		<div id="makers" class="mt-12 mb-4 scroll-mt-24">
 			<h2 data-parallax-words="1.3 1" data-parallax-clip="0.5em">Đồ tự chế</h2>
 		</div>
 
-		<div class="wide-bleed grid auto-rows-[15rem] grid-cols-8 gap-4">
-			<Frame class="h-60 relative wide-bleed col-span-5">
+		<div
+			class="wide-bleed grid auto-rows-[8rem] grid-cols-1 md:grid-cols-8 gap-4"
+		>
+			<Frame class="h-full relative md:col-span-5 row-span-2">
 				<img
 					src="/images/macos-tahoe-light.jpeg"
 					class="dark:hidden absolute size-full inset-0 object-cover object-[0%_75%]"
@@ -170,37 +197,64 @@ const winGlideItems: CarouselItem[] = [
 				/>
 			</Frame>
 
-			<Frame class="h-full min-h-0 flex-1 col-span-3 row-span-2">
+			<Frame class="h-full min-h-0 flex-1 md:col-span-3 row-span-3">
+				<div
+					class="h-5 w-full top-0 bg-linear-to-b from-black/10 to-transparent"
+				/>
+
 				<ToyBox client:only="react" />
 			</Frame>
 
-			<Frame class="h-full col-span-3 row-span-1">
+			<Frame class="h-full md:col-span-3 row-span-3">
 				<SpotlightCard client:visible className="">
-					<div class="flex h-full flex-col justify-between p-6">
-						<span
-							class="text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase"
-						>
-							Pointer · Spring
-						</span>
-
-						<div class="max-w-sm space-y-1">
-							<p class="font-westgate text-4xl">Spotlight Card</p>
-							<p class="text-sm text-pretty text-muted-foreground">
-								Vệt sáng và độ nghiêng bám con trỏ, có quán tính bằng spring. Di
-								chuột không gây re-render React lần nào.
-							</p>
-						</div>
-					</div>
+					<div class="flex h-full flex-col justify-between p-6">Test</div>
 				</SpotlightCard></Frame
 			>
 
-			<Frame class="h-full col-span-2 row-span-1">
+			<Frame class="h-full md:col-span-2 row-span-2">
 				<div class="grid h-full place-items-center">
 					<VolumeKnob client:visible />
 				</div>
 			</Frame>
+
+			<!-- <Frame class="h-full md:col-span-8 row-span-1">
+				<button
+					type="button"
+					data-open-palette
+					class="group flex h-full w-full cursor-pointer items-center justify-between gap-6 px-6 text-left"
+				>
+					<div class="space-y-1">
+						<p class="font-westgate text-3xl text-primary">Command palette</p>
+						<p class="max-w-md text-sm text-pretty text-muted-foreground">
+							Gõ để nhảy tới mục bất kỳ, đổi sáng tối, copy email — không cần
+							rời bàn phím.
+						</p>
+					</div>
+
+					<kbd
+						class="rounded-lg border bg-neutral-50 px-3 py-2 font-mono text-sm text-muted-foreground shadow-xs dark:bg-stone-800"
+					>
+						⌘ K
+					</kbd>
+				</button>
+			</Frame> -->
 		</div>
 
 		<div class="mt-52"></div>
 	</Container>
 </Layout>
+
+<script>
+import { preloadImpactSounds } from "@/utils/impactSound";
+
+// Bắt đầu tải + giải mã âm thanh va chạm ngay ở đây thay vì trong ToyBox:
+// island ToyBox phải tải ~230KB matter-js rồi hydrate xong mới chạy được, còn
+// script này chỉ là một chunk nhỏ nên âm thanh sẵn sàng sớm hơn nhiều.
+void preloadImpactSounds();
+
+for (const trigger of document.querySelectorAll("[data-open-palette]")) {
+	trigger.addEventListener("click", () => {
+		window.dispatchEvent(new CustomEvent("palette:open"));
+	});
+}
+</script>

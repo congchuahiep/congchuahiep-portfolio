@@ -7,7 +7,13 @@ import {
 	Runner,
 	World,
 } from "matter-js";
-import { type ReactNode, useCallback, useEffect, useRef } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { cn } from "tailwind-variants";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { playImpactSound, preloadImpactSounds } from "@/utils/impactSound";
@@ -40,6 +46,8 @@ const GRAVITY_PER_UNIT = 0.001 * 16.666 ** 2;
 const MAX_SHAKE = 12;
 const SWING_KICK = 0.02;
 const SWING_LIMIT = 0.06;
+const TAP_SWING_MIN = 0.035;
+const TAP_SWING_RANGE = 0.035;
 const IMPACT_THROTTLE_MS = 70;
 const MIN_IMPACT_SPEED = 0.8;
 const HAND_SHAKE_GAIN = 1.2;
@@ -114,6 +122,7 @@ export default function HangingToyBox({
 	const boxRef = useRef<HTMLDivElement>(null);
 	const gravityRef = useRef<GravityRef>(null);
 	const prefersReducedMotion = usePrefersReducedMotion();
+	const [awake, setAwake] = useState(false);
 	const lastImpactAt = useRef(0);
 
 	const playImpact = useCallback(
@@ -129,6 +138,28 @@ export default function HangingToyBox({
 		},
 		[sound],
 	);
+
+	useEffect(() => {
+		const arena = arenaRef.current;
+		if (!arena) return;
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+
+				setAwake(true);
+				observer.disconnect();
+			},
+			{ threshold: 0.15 },
+		);
+		observer.observe(arena);
+
+		return () => observer.disconnect();
+	}, []);
+
+	useEffect(() => {
+		void preloadImpactSounds();
+	}, []);
 
 	useEffect(() => {
 		const arena = arenaRef.current;
@@ -252,8 +283,26 @@ export default function HangingToyBox({
 			let grabbable: Constraint | null = null;
 			let grabbedPointer = -1;
 
+			const tapSwing = () => {
+				if (prefersReducedMotion) return;
+
+				const direction = Math.random() < 0.5 ? -1 : 1;
+				const strength = TAP_SWING_MIN + Math.random() * TAP_SWING_RANGE;
+
+				Body.setAngularVelocity(
+					body,
+					clamp(body.angularVelocity + direction * strength, -0.12, 0.12),
+				);
+				rattleFrames = RATTLE_FRAMES;
+			};
+
 			const onPointerDown = (event: PointerEvent) => {
-				if (event.pointerType === "touch" || grabbable) return;
+				if (event.pointerType === "touch") {
+					tapSwing();
+					return;
+				}
+
+				if (grabbable) return;
 
 				const rect = arena.getBoundingClientRect();
 				const x = event.clientX - rect.left;
@@ -322,8 +371,8 @@ export default function HangingToyBox({
 				grabbedPointer = -1;
 			};
 
+			arena.addEventListener("pointerdown", onPointerDown);
 			if (canDrag) {
-				arena.addEventListener("pointerdown", onPointerDown);
 				arena.addEventListener("pointermove", onPointerMove);
 				arena.addEventListener("pointerup", releaseGrab);
 				arena.addEventListener("pointercancel", releaseGrab);
@@ -396,9 +445,6 @@ export default function HangingToyBox({
 				(entries) => {
 					for (const entry of entries) {
 						if (!entry.isIntersecting) continue;
-
-						preloadImpactSounds();
-
 						if (grabbed || prefersReducedMotion) continue;
 
 						Body.setAngularVelocity(
@@ -450,10 +496,7 @@ export default function HangingToyBox({
 
 	return (
 		<div
-			className={cn(
-				"relative size-full cursor-grab overflow-hidden",
-				className,
-			)}
+			className={cn("relative size-full cursor-grab", className)}
 			ref={arenaRef}
 		>
 			<div
@@ -485,7 +528,7 @@ export default function HangingToyBox({
 					<path className={CARD_FILL} d={CARD_PATH} fillRule="evenodd" />
 					<path d={CARD_PATH} fill="url(#pack-paper)" fillRule="evenodd" />
 					<path
-						className="fill-none stroke-black/20"
+						className="fill-none stroke-black/20 dark:stroke-blue-800"
 						d={CARD_PATH}
 						fillRule="evenodd"
 						strokeWidth={1}
@@ -518,17 +561,19 @@ export default function HangingToyBox({
 					}}
 				>
 					<div className="absolute inset-2 overflow-hidden rounded-md bg-blue-50 shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
-						<Gravity
-							ref={gravityRef}
-							onImpact={playImpact}
-							gravity={{ x: 0, y: TOY_GRAVITY }}
-							grabCursor={false}
-							isDraggable={false}
-							autoStart={!prefersReducedMotion}
-							className="rounded-md undraggable"
-						>
-							{children}
-						</Gravity>
+						{awake && (
+							<Gravity
+								ref={gravityRef}
+								onImpact={playImpact}
+								gravity={{ x: 0, y: TOY_GRAVITY }}
+								grabCursor={false}
+								isDraggable={false}
+								autoStart={!prefersReducedMotion}
+								className="rounded-md undraggable"
+							>
+								{children}
+							</Gravity>
+						)}
 						<div className="pointer-events-none absolute inset-0 rounded-md inset-shadow-[0_0_8px_12px_rgba(255,255,255,0.7)]" />
 						<div className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_1px_3px_rgba(0,0,0,0.12)]" />
 					</div>

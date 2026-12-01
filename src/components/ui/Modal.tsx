@@ -252,6 +252,42 @@ export function ModalHeroIcon({
 	);
 }
 
+/**
+ * Nội dung đứng yên trong layer overlay của Modal — cùng hệ toạ độ với
+ * `ModalHeroIcon` nhưng không bay. Dùng cho tiêu đề, toolbar... để không bị
+ * panel scale/clip/scroll.
+ */
+export function ModalOverlay({
+	className,
+	delay = 0.18,
+	children,
+}: {
+	className?: string;
+	/** Trễ fade-in để nội dung không hiện trước khi panel kịp mở. */
+	delay?: number;
+	children?: ReactNode;
+}) {
+	const { overlayEl, closing } = useModalTransition();
+
+	if (!overlayEl) return null;
+
+	return createPortal(
+		<motion.div
+			className={className}
+			initial={{ opacity: 0 }}
+			animate={{ opacity: closing ? 0 : 1 }}
+			transition={{
+				duration: 0.18,
+				ease: "easeOut",
+				delay: closing ? 0 : delay,
+			}}
+		>
+			{children}
+		</motion.div>,
+		overlayEl,
+	);
+}
+
 function ModalBody({
 	origin,
 	closeOrigin,
@@ -334,7 +370,7 @@ function ModalBody({
 
 	return (
 		<ModalTransitionContext.Provider value={ctx}>
-			<div className="fixed inset-0 z-50 flex items-center justify-center">
+			<div className="fixed inset-0 z-999 flex items-center justify-center">
 				<motion.div
 					className="absolute inset-0 size-full bg-stone-500/20 dark:bg-stone-900/20 backdrop-blur-md"
 					style={{ opacity: backdropOpacity }}

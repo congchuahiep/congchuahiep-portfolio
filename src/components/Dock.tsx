@@ -9,10 +9,10 @@ import { useCallback, useRef, useState } from "react";
 import { cn } from "tailwind-variants";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import MotionDebugBar from "./MotionDebugBar";
-import Modal, { ModalHeroIcon } from "./ui/Modal";
+import Modal, { ModalHeroIcon, ModalOverlay } from "./ui/Modal";
 
 const DOCK_APP_BASE_WIDTH = 50;
-const DOCK_APP_HOVER_WIDTH = 90;
+const DOCK_APP_HOVER_WIDTH = 100;
 const DOCK_APP_DISTANCE_LIMIT = 200;
 
 type DockAppType = {
@@ -20,47 +20,66 @@ type DockAppType = {
 	name: string;
 	iconLight: string;
 	iconDark?: string;
+	content?: React.ReactNode;
 };
 
 const sampleApps: DockAppType[] = [
 	{
 		id: "zed",
 		name: "Zed editor",
-		iconLight: "/icons/zed-light.png",
-		iconDark: "/icons/zed-dark.png",
+		iconLight: "/icons/zed-light.webp",
+		iconDark: "/icons/zed-dark.webp",
+		content: (
+			<>
+				<p>
+					Zed là một trình soạn thảo mã nguồn (code editor) miễn phí, mã nguồn
+					mở và có tốc độ cực nhanh, được phát triển bởi đội ngũ đã sáng tạo ra
+					Atom. Khác với các code editor khác được fork từ VSCode, Zed thực sự
+					rất khác biệt vì tầng UI nó được viết hoàn toàn bằng Rust và tận dụng
+					tối đa sức mạnh của GPU và thiết kế tối giản, Zed mang lại trải nghiệm
+					gõ code mượt mà, tích hợp sẵn tính năng cộng tác nhóm theo thời gian
+					thực cùng các công cụ hỗ trợ AI hiện đại.
+				</p>
+				<div className="border rounded-lg overflow-hidden">
+					<img src="/images/zed-1.avif" alt="zed-1" />
+				</div>
+				<p>
+					Zed cũng tích hợp AI, người dùng hoàn toàn có thể đưa bất kỳ AI
+					Provider nào: Claude, ChatGPT, Opencode,.... Và sử dụng được!
+				</p>
+				<div className="border rounded-lg overflow-hidden">
+					<img src="/images/zed-2.avif" alt="zed agent panel" />
+				</div>
+			</>
+		),
 	},
 	{
 		id: "notion",
 		name: "Notion",
-		iconLight: "/icons/notion-light.png",
-		iconDark: "/icons/notion-dark.png",
-	},
-	{
-		id: "excalidraw",
-		name: "Excalidraw",
-		iconLight: "/icons/excalidraw.png",
-	},
-	{
-		id: "powertoys",
-		name: "Powertoys",
-		iconLight: "/icons/powertoys.png",
-	},
-	{
-		id: "davinci-resolve",
-		name: "DaVinci Resolve",
-		iconLight: "/icons/davinci-resolve-light.png",
-		iconDark: "/icons/davinci-resolve-dark.png",
+		iconLight: "/icons/notion-light.webp",
+		iconDark: "/icons/notion-dark.webp",
 	},
 	{
 		id: "youtube-music",
 		name: "YouTube Music",
-		iconLight: "/icons/youtube-music-light.png",
-		iconDark: "/icons/youtube-music-dark.png",
+		iconLight: "/icons/youtube-music-light.webp",
+		iconDark: "/icons/youtube-music-dark.webp",
 	},
 	{
-		id: "raycast",
-		name: "Raycast",
-		iconLight: "/icons/raycast-light.png",
+		id: "dia",
+		name: "Dia",
+		iconLight: "/icons/dia-light.webp",
+		iconDark: "/icons/dia-dark.webp",
+	},
+	{
+		id: "excalidraw",
+		name: "Excalidraw",
+		iconLight: "/icons/excalidraw.webp",
+	},
+	{
+		id: "powertoys",
+		name: "Powertoys",
+		iconLight: "/icons/powertoys.webp",
 	},
 ];
 
@@ -219,9 +238,9 @@ export default function Dock({ className }: { className?: string }) {
 				onExited={handleExited}
 				origin={origin}
 				closeOrigin={closeOrigin}
-				panelClassName="h-[70vh] w-full max-w-3xl relative"
+				panelClassName="h-[70vh] w-full max-w-3xl relative overflow-scroll"
 			>
-				<ModalHeroIcon className="absolute left-5 top-5 z-10 size-8">
+				<ModalHeroIcon className="absolute left-5 top-5 z-10 size-12">
 					{activeApp && (
 						<img
 							src={
@@ -236,11 +255,15 @@ export default function Dock({ className }: { className?: string }) {
 					)}
 				</ModalHeroIcon>
 
-				<div className="flex flex-col">
-					<div className="flex items-center pl-8 text-lg font-bold">
+				<ModalOverlay className="absolute left-20 top-[30px]">
+					<h2 className="font-sans mt-0 font-bold text-lg whitespace-nowrap">
 						{activeApp?.name}
-					</div>
-				</div>
+					</h2>
+				</ModalOverlay>
+
+				<section className="flex flex-col mt-16 px-4 space-y-4">
+					{activeApp?.content}
+				</section>
 			</Modal>
 			{import.meta.env.DEV && <MotionDebugBar />}
 		</>

@@ -4,7 +4,7 @@ import AngryCodeIcon from "./icons/AngryCode";
 
 const ToyBox = () => {
 	return (
-		<div className="relative z-0 size-full">
+		<div className="relative z-50 size-full">
 			<HangingToyBox>
 				<Gravity.Item
 					matterBodyOptions={{ friction: 0.5, restitution: 0.2 }}
@@ -15,7 +15,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/emmet-running.webp"
-						className="w-14 h-auto rounded-lg md:w-20 undraggable"
+						className="h-auto w-20 undraggable"
 						alt="a lego figure running"
 					/>
 				</Gravity.Item>
@@ -29,7 +29,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-brick-creeper.webp"
-						className="w-5 h-auto rounded-lg md:w-7 undraggable"
+						className="h-auto w-7 undraggable"
 						alt="a lego brick"
 					/>
 				</Gravity.Item>
@@ -43,7 +43,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-brick-red.webp"
-						className="w-14 h-auto rounded-lg md:w-16 undraggable"
+						className="h-auto w-16 undraggable"
 						alt="a lego brick"
 					/>
 				</Gravity.Item>
@@ -57,7 +57,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-brick-red.webp"
-						className="w-14 h-auto rounded-lg md:w-16 undraggable"
+						className="h-auto w-16 undraggable"
 						alt="a lego brick"
 					/>
 				</Gravity.Item>
@@ -71,7 +71,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-1.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable"
+						className="h-auto w-6 undraggable"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -85,7 +85,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-2.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable"
+						className="h-auto w-6 undraggable"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -99,7 +99,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-2.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable"
+						className="h-auto w-6 undraggable"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -113,7 +113,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-2.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable"
+						className="h-auto w-6 undraggable"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -127,7 +127,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-3.webp"
-						className="w-4 h-auto rounded-lg md:w-5 undraggable"
+						className="h-auto w-5 undraggable"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -148,7 +148,7 @@ const ToyBox = () => {
 							src="/curvy-arrow.svg"
 							alt="curvy arrow"
 						/>
-						<AngryCodeIcon className="w-12 h-auto md:w-16 fill-blue-600" />
+						<AngryCodeIcon className="h-auto w-16 fill-blue-600" />
 					</div>
 				</Gravity.Item>
 
@@ -161,7 +161,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-1.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable rotate-90"
+						className="h-auto w-6 undraggable rotate-90"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -175,7 +175,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-3.webp"
-						className="w-4 h-auto rounded-lg md:w-5 undraggable rotate-45"
+						className="h-auto w-5 undraggable rotate-45"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>
@@ -189,7 +189,7 @@ const ToyBox = () => {
 				>
 					<img
 						src="/lego-plate-2.webp"
-						className="w-5 h-auto rounded-lg md:w-6 undraggable -scale-y-100"
+						className="h-auto w-6 undraggable -scale-y-100"
 						alt="a lego plate"
 					/>
 				</Gravity.Item>

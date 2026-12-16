@@ -9,9 +9,11 @@ import type { APIRoute } from "astro";
  * đổi được bằng `OPENCODE_BASE_URL` (ví dụ để trỏ vào mock khi test) và
  * `OPENCODE_MODEL`.
  *
- * Mặc định `deepseek-v4.1-flash-fast`: đo thực tế cho token đầu ~0.7s, nhanh gấp
- * ~2.6 lần `hy4-flash` (~1.8s) và không sinh reasoning khi truyền
- * `reasoning_effort: "none"` (thứ này là thứ quyết định “có thinking hay không”).
+ * Mặc định `hy4-flash`: rẻ nhất trong nhóm nhanh (0.07/0.281) và hạn mức gói Go
+ * rất rộng. Token đầu ~1.5s, nhưng 49 chunk trải trên ~1.1s nên mắt thấy chữ chảy
+ * rõ; `deepseek-v4.1-flash-fast` nhanh hơn (token đầu ~0.7s) nhưng trả xong cả
+ * câu trong ~145ms — nhìn như trả lời một mạch, không ra cảm giác streaming.
+ * `reasoning_effort: "none"` là thứ duy nhất tắt được phần “nghĩ” của các model này.
  */
 function readEnv(name: string): string | undefined {
 	const fromProcess =
@@ -24,7 +26,7 @@ function readEnv(name: string): string | undefined {
 
 const BASE_URL =
 	readEnv("OPENCODE_BASE_URL") ?? "https://opencode.ai/inference/go/openai/v1";
-const MODEL = readEnv("OPENCODE_MODEL") ?? "deepseek-v4.1-flash-fast";
+const MODEL = readEnv("OPENCODE_MODEL") ?? "hy4-flash";
 const API_KEY = readEnv("OPENCODE_API_KEY");
 
 /** Gói Go đòi một mã phiên ổn định để định tuyến và cache prompt. */

@@ -82,7 +82,7 @@ export default function SpotlightCard({
 	const contentX = useTransform(x, [0, 1], [-lift, lift]);
 	const contentY = useTransform(y, [0, 1], [-lift, lift]);
 
-	const spotlight = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${xPercent}% ${yPercent}%, color-mix(in oklab, white 20%, transparent), transparent 40%)`;
+	const spotlight = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${xPercent}% ${yPercent}%, color-mix(in oklab, white 30%, transparent), transparent 70%)`;
 
 	// Chỉ thiết bị có con trỏ mới có "hover"; cảm ứng thì giữ nguyên vị trí.
 	const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -117,6 +117,17 @@ export default function SpotlightCard({
 				whileHover={prefersReducedMotion ? undefined : { scale: 1.015 }}
 				transition={{ type: "spring", stiffness: 260, damping: 24 }}
 			>
+				<motion.div
+					className={cn("relative h-full", contentClassName)}
+					style={{ x: contentX, y: contentY }}
+				>
+					{content}
+				</motion.div>
+
+				{/*
+				  Vệt sáng phải nằm TRÊN nội dung: nội dung ở đây là một vật thể có mặt
+				  riêng (thẻ ngân hàng), nên nếu để nó dưới thì mặt thẻ che mất vệt sáng.
+				*/}
 				{showSpotlight ? (
 					<motion.div
 						aria-hidden="true"
@@ -124,13 +135,6 @@ export default function SpotlightCard({
 						style={{ background: spotlight }}
 					/>
 				) : null}
-
-				<motion.div
-					className={cn("relative h-full", contentClassName)}
-					style={{ x: contentX, y: contentY }}
-				>
-					{content}
-				</motion.div>
 			</motion.div>
 		</div>
 	);

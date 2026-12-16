@@ -215,8 +215,10 @@ export default function AssistantDock() {
 				width,
 				height,
 				borderRadius: radius,
+				// Bóng lớn cho khung chat khi mở, và một bóng nhỏ sát viền để nút tròn
+				// 48px vẫn có chiều sâu rõ ràng (bóng lớn spread -16 gần như không thấy).
 				boxShadow:
-					"0 16px 40px -16px rgba(0,0,0,0.42), inset 0 0 0 1px var(--border-color)",
+					"0 16px 40px -16px rgba(0,0,0,0.42), 0 6px 14px -4px rgba(0,0,0,0.32), inset 0 0 0 1px var(--border-color)",
 			}}
 		>
 			<motion.div

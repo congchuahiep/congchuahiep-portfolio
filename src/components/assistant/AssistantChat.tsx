@@ -24,14 +24,12 @@ type Turn = { role: "user" | "assistant"; content: string };
 type Status = "idle" | "thinking" | "streaming";
 
 const GREETING =
-	"Chào. Mình là trợ lý ảo của Hiệp — trả lời bằng mô hình ngôn ngữ thật, không phải script. Hỏi gì về trang này cũng được.";
+	"Chào. Mình là trợ lý ảo của Hiệp. Bạn có thể hỏi bất cứ thứ gì về trang này!";
 const SUGGESTIONS = ["Bạn làm gì?", "Xem dự án", "Liên hệ"];
 const FAILED = "Mình đang không trả lời được. Thử lại sau một chút nhé.";
-/** Vòng "đã ở đáy" — một dòng, để việc quay lại không bị trượt. */
 const BOTTOM_BAND = 24;
-/** Mép mờ phải ngắn hơn một dòng chữ, nếu không tin nhắn đầu trông như bị mất. */
+
 const FADE_SIZE = 12;
-/** Chiều cao ô nhập: một dòng khi rảnh, cao dần tới trần rồi mới cuộn. */
 const AREA_MIN = 44;
 const AREA_MAX = 128;
 
@@ -43,7 +41,6 @@ export default function AssistantChat({
 	inputRef,
 }: {
 	className?: string;
-	/** Cho khung ngoài tự focus ô nhập khi vừa bung ra. */
 	inputRef?: Ref<HTMLTextAreaElement>;
 }) {
 	const prefersReducedMotion = usePrefersReducedMotion();
@@ -60,7 +57,10 @@ export default function AssistantChat({
 	const areaRef = useRef<HTMLTextAreaElement | null>(null);
 	const nextId = useRef(1);
 	const following = useRef(true);
-	/** Mã phiên ổn định cho cả cuộc chat — gói Go dùng nó để định tuyến + cache. */
+	/**
+	 * Mã phiên ổn định cho cả cuộc chat, sử dụng để Provider
+	 * lưu trữ trạng thái chat.
+	 */
 	const sessionRef = useRef("");
 
 	const getSession = () => {
@@ -344,7 +344,8 @@ export default function AssistantChat({
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ type: "spring", visualDuration: 0.35, bounce: 0.2 }}
 							className={cn(
-								"w-fit max-w-[85%] rounded-xl px-2.5 py-1.5 text-[0.78rem] leading-snug text-wrap break-words",
+								"w-fit max-w-[85%] rounded-xl px-2.5 py-1.5 text-sm",
+								"leading-snug text-wrap wrap-break-word",
 								message.from === "bot"
 									? "bg-blue-100 text-stone-800 dark:bg-stone-700/60 dark:text-stone-50"
 									: "ml-auto bg-stone-800 text-amber-50 dark:bg-amber-100 dark:text-stone-900",

@@ -1,12 +1,13 @@
 ---
 import ArrowDownIcon from "phosphor-astro/ArrowDown.astro";
+import ArrowUpRightIcon from "phosphor-astro/ArrowUpRight.astro";
 import Dock from "@/components/Dock.tsx";
 import Container from "@/components/layout/Container.astro";
 import Section from "@/components/layout/Section.astro";
+import MembershipCard from "@/components/MembershipCard";
 import ProjectCarousel, {
 	type CarouselItem,
 } from "@/components/ProjectCarousel";
-import SpotlightCard from "@/components/SpotlightCard.tsx";
 import ToyBox from "@/components/ToyBox";
 import Button from "@/components/ui/Button.astro";
 import { button } from "@/components/ui/buttonVariants";
@@ -42,8 +43,11 @@ const giayItems: CarouselItem[] = [
 		<DottedGrid class="absolute h-[60vh]" />
 
 		<div class="h-screen flex flex-col items-start justify-center">
-			<h1 data-parallax-words="1.3 1" data-parallax-zone-top="0.6">
-				Mình là Hiệp!
+			<h1>
+				<span data-parallax-words="1.3 1" data-parallax-zone-top="0.6">
+					Mình là Hiệp!
+				</span>
+				<span class="text-2xl">@congchuahiep</span>
 			</h1>
 
 			<p>
@@ -85,7 +89,7 @@ const giayItems: CarouselItem[] = [
 					Hệ thống giúp tạo thời khoá biểu nhanh chóng, giảm thiểu xử lý những
 					công việc nặng nhọc và phức tạp cho nhà trường. Với hơn 30 loại ràng
 					buộc khác nhau, hệ thống đủ khả năng tạo ra một thời khoá biểu hoàn
-					chỉnh chỉ trong vài phút.
+					chỉnh chỉ trong vài giây.
 				</p>
 
 				<p>
@@ -205,16 +209,38 @@ const giayItems: CarouselItem[] = [
 				<ToyBox client:only="react" />
 			</Frame>
 
-			<Frame class="h-full md:col-span-3 row-span-3">
-				<SpotlightCard client:visible className="">
-					<div class="flex h-full flex-col justify-between p-6">Test</div>
-				</SpotlightCard></Frame
-			>
+			<Frame class="h-full md:col-span-3 row-span-3 p-4 md:p-8">
+				<MembershipCard client:visible className="h-full" />
+			</Frame>
 
 			<Frame class="h-full md:col-span-2 row-span-2">
 				<div class="grid h-full place-items-center">
 					<VolumeKnob client:visible />
 				</div>
+			</Frame>
+
+			<Frame class="h-full md:col-span-3 row-span-2 bg-purple-100" noDottedGrid>
+				<button
+					type="button"
+					data-open-assistant
+					data-cuelume-open
+					class="group flex h-full w-full cursor-pointer flex-col justify-between gap-3 p-5 text-left"
+				>
+					<span
+						class="font-mono text-tiny uppercase tracking-[0.18em] opacity-50"
+					>
+						trợ lý ảo
+					</span>
+					<span class="font-serif text-2xl leading-tight">
+						Hỏi gì cũng được —<br>trả lời bằng mô hình thật.
+					</span>
+					<span class="inline-flex items-center gap-1.5 text-xs opacity-70">
+						Mở khung chat
+						<ArrowUpRightIcon
+							class="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+						/>
+					</span>
+				</button>
 			</Frame>
 
 			<!-- <Frame class="h-full md:col-span-8 row-span-1">

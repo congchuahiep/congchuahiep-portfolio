@@ -1,4 +1,5 @@
 import {
+	type MotionValue,
 	motion,
 	useMotionTemplate,
 	useMotionValue,
@@ -9,8 +10,18 @@ import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "tailwind-variants";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
+/** Vị trí con trỏ trên thẻ, đã chuẩn hoá 0..1 và đã qua spring. */
+export interface SpotlightPointer {
+	x: MotionValue<number>;
+	y: MotionValue<number>;
+}
+
 interface SpotlightCardProps {
-	children?: ReactNode;
+	/**
+	 * Nội dung thường, hoặc hàm nhận vị trí con trỏ để tự vẽ hiệu ứng riêng
+	 * (ví dụ ánh hologram bám theo chuột).
+	 */
+	children?: ReactNode | ((pointer: SpotlightPointer) => ReactNode);
 	/** Áp cho lớp ngoài cùng (khung chứa, chưa bị nghiêng). */
 	className?: string;
 	/** Áp cho lớp nội dung sẽ nhích theo con trỏ. */
@@ -21,6 +32,13 @@ interface SpotlightCardProps {
 	lift?: number;
 	/** Bán kính vệt sáng bám con trỏ, tính bằng px. */
 	spotlightSize?: number;
+	/** Tắt vệt sáng mặc định khi nội dung tự vẽ sheen của riêng nó. */
+	showSpotlight?: boolean;
+	/**
+	 * Class cho lớp bề mặt (nền + viền). Đặt `bg-transparent` khi bên trong đã là
+	 * một vật thể có chất liệu riêng, không cần thêm một tấm nền phía sau.
+	 */
+	surfaceClassName?: string;
 }
 
 const SPRING = { stiffness: 220, damping: 26, mass: 0.6 };
@@ -45,6 +63,8 @@ export default function SpotlightCard({
 	tilt = 6,
 	lift = 6,
 	spotlightSize = 260,
+	showSpotlight = true,
+	surfaceClassName,
 }: SpotlightCardProps) {
 	const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -62,7 +82,7 @@ export default function SpotlightCard({
 	const contentX = useTransform(x, [0, 1], [-lift, lift]);
 	const contentY = useTransform(y, [0, 1], [-lift, lift]);
 
-	const spotlight = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${xPercent}% ${yPercent}%, color-mix(in oklab, var(--color-primary) 30%, transparent), transparent 70%)`;
+	const spotlight = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${xPercent}% ${yPercent}%, color-mix(in oklab, white 20%, transparent), transparent 40%)`;
 
 	// Chỉ thiết bị có con trỏ mới có "hover"; cảm ứng thì giữ nguyên vị trí.
 	const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -78,30 +98,38 @@ export default function SpotlightCard({
 		pointerY.set(0.5);
 	};
 
+	const content =
+		typeof children === "function" ? children({ x, y }) : children;
+
 	return (
 		<div
-			className={cn("group/spotlight relative [perspective:900px]", className)}
+			className={cn("group/spotlight relative perspective-[900px]", className)}
 			onPointerMove={handlePointerMove}
 			onPointerLeave={resetPointer}
 			onPointerCancel={resetPointer}
 		>
 			<motion.div
-				className="relative size-full rounded-2xl border bg-background/60"
+				className={cn(
+					"relative size-full rounded-2xl border bg-green-50",
+					surfaceClassName,
+				)}
 				style={{ rotateX, rotateY }}
 				whileHover={prefersReducedMotion ? undefined : { scale: 1.015 }}
 				transition={{ type: "spring", stiffness: 260, damping: 24 }}
 			>
-				<motion.div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover/spotlight:opacity-100"
-					style={{ background: spotlight }}
-				/>
+				{showSpotlight ? (
+					<motion.div
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover/spotlight:opacity-100"
+						style={{ background: spotlight }}
+					/>
+				) : null}
 
 				<motion.div
 					className={cn("relative h-full", contentClassName)}
 					style={{ x: contentX, y: contentY }}
 				>
-					{children}
+					{content}
 				</motion.div>
 			</motion.div>
 		</div>

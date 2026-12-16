@@ -1,10 +1,11 @@
 ---
 import "../styles/global.css";
+import AssistantDock from "@/components/assistant/AssistantDock";
 import Header from "@/components/Header.astro";
-import SyncedTheme from "@/scripts/SyncedTheme.astro";
-import ScrollParallax from "@/scripts/ScrollParallax.astro";
-import Cuelume from "@/scripts/Cuelume.astro";
 import CommandPalette from "@/components/ui/CommandPalette";
+import Cuelume from "@/scripts/Cuelume.astro";
+import ScrollParallax from "@/scripts/ScrollParallax.astro";
+import SyncedTheme from "@/scripts/SyncedTheme.astro";
 
 interface Props {
 	title?: string;
@@ -40,4 +41,5 @@ const { title = "congchuahiep's Portfolio" } = Astro.props;
 	<ScrollParallax />
 	<Cuelume />
 	<CommandPalette client:idle />
+	<AssistantDock client:idle />
 </html>

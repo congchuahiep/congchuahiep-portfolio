@@ -3,6 +3,7 @@
 @import "@fontsource/lora";
 @import "@fontsource/manrope";
 @import "@fontsource/instrument-serif";
+@import "@fontsource/courier-prime";
 @import "@fontsource-variable/imbue";
 @import "./theme-toggle-animation.css";
 @import "./container.css";
@@ -14,91 +15,152 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 html {
-	overflow-y: scroll;
-	color-scheme: light;
+  overflow-y: scroll;
+  color-scheme: light;
 }
 
 html.dark {
-	color-scheme: dark;
+  color-scheme: dark;
 }
 
 :root {
-	--background: oklch(99% 0.008 84.277);
-	--foreground: oklch(26.8% 0.007 34.298);
+  --background: oklch(99% 0.008 84.277);
+  --foreground: oklch(26.8% 0.007 34.298);
 
-	--primary: oklch(54.6% 0.245 262.881);
-	--primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(54.6% 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
 
-	--muted: oklch(87% 0 0);
-	--muted-foreground: oklch(43.9% 0 0);
+  --muted: oklch(87% 0 0);
+  --muted-foreground: oklch(43.9% 0 0);
 
-	--border-color: oklch(92.2% 0 0);
+  --input: oklch(1 0 0);
+  --border-color: oklch(92.2% 0 0);
+  --frame: oklch(1 0 0);
 
-	/* FONT */
-	--font-sans: "Be Vietnam Pro", sans-serif;
-	--font-serif: "Lora", serif;
-	--font-westgate: "Westgate", "Westgate Fallback", serif;
-	--font-finesse: "Finesse", serif;
-	--font-segment7: "Segment7", monospace;
+  /* FONT */
+  --font-sans: "Be Vietnam Pro", sans-serif;
+  --font-serif: "Lora", serif;
+  --font-mono: "Courier Prime", monospace;
+  --font-westgate: "Westgate", "Westgate Fallback", serif;
+  --font-finesse: "Finesse", serif;
+  --font-segment7: "Segment7", monospace;
 }
 
 [data-theme="dark"] {
-	--background: oklch(0.216 0.006 56.043);
-	--foreground: oklch(98.5% 0.001 106.423);
+  --background: oklch(0.216 0.006 56.043);
+  --foreground: oklch(98.5% 0.001 106.423);
 
-	--primary: oklch(64.6% 0.245 262.881);
-	--primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(64.6% 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
 
-	--muted: oklch(43.9% 0 0);
-	--muted-foreground: oklch(97% 0 0);
+  --muted: oklch(43.9% 0 0);
+  --muted-foreground: oklch(97% 0 0);
 
-	--border-color: oklch(28.8% 0.007 34.298);
+  /* Bản sáng để trắng; thiếu dòng này thì ô nhập trong khung chat vẫn trắng
+	   lạch bạch trên nền tối. */
+  --input: oklch(0.32 0.006 56.043);
+  --border-color: oklch(28.8% 0.007 34.298);
+  --frame: oklch(0.205 0 0);
 }
 
 @theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-	--color-primary: var(--primary);
-	--color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
 
-	--color-muted: var(--muted);
-	--color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
 
-	--border-color: var(--border-color);
-	--outline-color: var(--border-color);
+  --border-color: var(--border-color);
+  --outline-color: var(--border-color);
+  --color-frame: var(--frame);
+  --color-input: var(--input);
 
-	/* FONTS */
-	--font-sans: var(--font-sans);
-	--font-mono: var(--font-mono);
-	--font-serif: var(--font-serif);
-	--font-westgate: var(--font-westgate);
-	--font-finesse: var(--font-finesse);
-	--font-segment7: var(--font-segment7);
+  /* FONTS */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-westgate: var(--font-westgate);
+  --font-finesse: var(--font-finesse);
+  --font-segment7: var(--font-segment7);
 
-	--text-tiny: 0.625rem;
+  --text-tiny: 0.625rem;
+  --text-tinier: 0.5rem;
 }
 
 @layer base {
-	* {
-		border: var(--border-color);
-		outline: var(--outline-color);
-	}
+  * {
+    border: var(--border-color);
+    outline: var(--outline-color);
+  }
 
-	body {
-		@apply bg-background text-foreground;
-		@apply font-sans font-light antialiased;
-	}
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans font-light antialiased;
+  }
 
-	h1 {
-		@apply mt-12 text-9xl text-primary font-westgate text-shadow-lg mb-4;
-	}
+  h1 {
+    @apply mt-12 text-9xl text-primary font-westgate text-shadow-lg mb-4;
+  }
 
-	h2 {
-		@apply mt-8 text-8xl text-primary font-westgate text-shadow-md;
-	}
+  h2 {
+    @apply mt-8 text-8xl text-primary font-westgate text-shadow-md;
+  }
 
-	h3 {
-		@apply mt-6 text-6xl text-primary font-westgate;
-	}
+  h3 {
+    @apply mt-6 text-6xl text-primary font-westgate;
+  }
+}
+
+/*
+ * Vệt sáng quét qua chữ — bản viết tay của `shimmer` bên shadcn.
+ *
+ * Không dùng `currentColor` được: chữ phải đặt `color: transparent` để gradient
+ * hiện qua `background-clip: text`, mà `currentColor` trong gradient lại đọc đúng
+ * cái `color` đó — kết quả là chữ trong suốt hoàn toàn. Nên màu nền được khai báo
+ * tường minh theo light/dark.
+ */
+.shimmer {
+  --shimmer-base: oklch(0.5 0.02 60);
+  --shimmer-highlight: oklch(0.25 0.02 60);
+
+  background-image: linear-gradient(
+    90deg,
+    var(--shimmer-base) 0%,
+    var(--shimmer-base) 38%,
+    var(--shimmer-highlight) 50%,
+    var(--shimmer-base) 62%,
+    var(--shimmer-base) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shimmer-sweep 1.8s linear infinite;
+}
+
+.dark .shimmer,
+[data-theme="dark"] .shimmer {
+  --shimmer-base: oklch(0.72 0.01 60);
+  --shimmer-highlight: oklch(0.98 0.01 90);
+}
+
+@keyframes shimmer-sweep {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    background-image: none;
+    color: inherit;
+    animation: none;
+  }
 }

@@ -3,9 +3,9 @@ import type { HTMLAttributes } from "astro/types";
 import { cn } from "tailwind-variants";
 import DottedGrid from "./DottedGrid.astro";
 
-export type Props = HTMLAttributes<"button">;
+export type Props = HTMLAttributes<"div"> & { noDottedGrid?: boolean };
 
-const { class: className, ...props } = Astro.props;
+const { class: className, noDottedGrid, ...props } = Astro.props;
 ---
 
 <div
@@ -21,10 +21,10 @@ const { class: className, ...props } = Astro.props;
 	<span
 		class={cn(
 			"absolute -inset-1 z-10 pointer-events-none bg-transparent",
-			"border-5 border-white dark:border-neutral-900 rounded-xl outline",
+			"border-5 border-frame rounded-xl outline",
 		)}
 	> </span>
-	<DottedGrid class="absolute z-0" />
+	{!noDottedGrid && <DottedGrid class="absolute z-0" />}
 
 	<slot />
 </div>
